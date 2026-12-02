@@ -16,4 +16,4 @@ metadata:
   labels:
     {{- include "auth-service.mysqlLabels" . | nindent 4 }}
 data:
-  "01-schema.sql": {{ printf "\n%s" (.Files.Get "files/01-schema.sql") | toJson }}
+  "01-schema.sql": {{ printf "\r\n%s" (.Files.Get "files/01-schema.sql" | replace "\r\n" "\n" | replace "\n" "\r\n") | toJson }}
