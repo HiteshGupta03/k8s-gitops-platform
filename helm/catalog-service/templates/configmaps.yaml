@@ -16,4 +16,4 @@ metadata:
   labels:
     {{- include "catalog-service.mysqlLabels" . | nindent 4 }}
 data:
-  "01-schema.sql": {{ .Files.Get "files/01-schema.sql" | trimSuffix "\n" | toJson }}
+  "01-schema.sql": {{ .Files.Get "files/01-schema.sql" | replace "\r\n" "\n" | trimSuffix "\n" | replace "\n" "\r\n" | toJson }}
