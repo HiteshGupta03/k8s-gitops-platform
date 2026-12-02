@@ -1,0 +1,74 @@
+replicaCount: 1
+
+image:
+  repository: docker.io/library/mbeautycakes-auth-service
+  tag: "1.0.0"
+  pullPolicy: Never
+
+service:
+  type: ClusterIP
+  port: 5001
+
+existingSecret: auth-secrets
+
+configMap:
+  name: auth-config
+  data:
+    DB_HOST: auth-mysql
+    DB_NAME: auth_db
+    DB_PORT: "3306"
+    JWT_EXPIRES_IN: "1h"
+    NODE_ENV: production
+    PORT: "5001"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  readiness:
+    path: /ready
+    failureThreshold: 30
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1
+  liveness:
+    path: /health
+    initialDelaySeconds: 30
+    failureThreshold: 3
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 1
+
+mysql:
+  enabled: true
+  name: auth-mysql
+  image:
+    repository: mysql
+    tag: "8.0"
+    pullPolicy: IfNotPresent
+  existingSecret: auth-secrets
+  initConfigMapName: auth-db-init
+  service:
+    port: 3306
+  persistence:
+    storageClassName: standard
+    accessModes:
+      - ReadWriteOnce
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  readinessProbe:
+    failureThreshold: 3
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1

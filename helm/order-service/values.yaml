@@ -1,0 +1,75 @@
+replicaCount: 1
+
+image:
+  repository: docker.io/library/mbeautycakes-order-service
+  tag: "1.0.0"
+  pullPolicy: Never
+
+service:
+  type: ClusterIP
+  port: 5003
+
+existingSecret: order-secrets
+
+configMap:
+  name: order-config
+  data:
+    AUTH_SERVICE_URL: http://auth-service:5001
+    CATALOG_SERVICE_URL: http://catalog-service:5002
+    DB_HOST: orders-mysql
+    DB_NAME: orders_db
+    DB_PORT: "3306"
+    NODE_ENV: production
+    PORT: "5003"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+probes:
+  readiness:
+    path: /ready
+    failureThreshold: 30
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1
+  liveness:
+    path: /health
+    initialDelaySeconds: 30
+    failureThreshold: 3
+    periodSeconds: 10
+    successThreshold: 1
+    timeoutSeconds: 1
+
+mysql:
+  enabled: true
+  name: orders-mysql
+  image:
+    repository: mysql
+    tag: "8.0"
+    pullPolicy: IfNotPresent
+  existingSecret: order-secrets
+  initConfigMapName: order-db-init
+  service:
+    port: 3306
+  persistence:
+    storageClassName: standard
+    accessModes:
+      - ReadWriteOnce
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  readinessProbe:
+    failureThreshold: 3
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1
