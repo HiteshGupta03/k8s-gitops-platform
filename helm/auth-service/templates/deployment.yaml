@@ -41,6 +41,15 @@ spec:
           envFrom:
             - configMapRef:
                 name: {{ .Values.configMap.name }}
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            failureThreshold: 30
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
           readinessProbe:
             httpGet:
               path: {{ .Values.probes.readiness.path }}

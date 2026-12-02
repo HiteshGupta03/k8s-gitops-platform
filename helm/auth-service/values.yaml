@@ -30,6 +30,12 @@ resources:
     memory: 256Mi
 
 probes:
+  startup:
+    path: /health
+    failureThreshold: 30
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1
   readiness:
     path: /ready
     failureThreshold: 30
@@ -69,6 +75,16 @@ mysql:
       memory: 512Mi
   readinessProbe:
     failureThreshold: 3
+    periodSeconds: 5
+    successThreshold: 1
+    timeoutSeconds: 1
+  args:
+    - --innodb-buffer-pool-size=128M
+    - --max-connections=50
+
+  startupProbe:
+    port: 3306
+    failureThreshold: 60
     periodSeconds: 5
     successThreshold: 1
     timeoutSeconds: 1

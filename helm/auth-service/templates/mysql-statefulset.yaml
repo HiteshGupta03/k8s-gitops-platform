@@ -20,6 +20,8 @@ spec:
         - name: mysql
           image: "{{ .Values.mysql.image.repository }}:{{ .Values.mysql.image.tag }}"
           imagePullPolicy: {{ .Values.mysql.image.pullPolicy }}
+          args:
+            {{- toYaml .Values.mysql.args | nindent 12 }}
           ports:
             - name: mysql
               containerPort: 3306
@@ -45,6 +47,13 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.mysql.existingSecret }}
                   key: MYSQL_PASSWORD
+          startupProbe:
+            tcpSocket:
+              port: 3306
+            failureThreshold: 60
+            periodSeconds: 5
+            successThreshold: 1
+            timeoutSeconds: 1
           readinessProbe:
             tcpSocket:
               port: 3306
