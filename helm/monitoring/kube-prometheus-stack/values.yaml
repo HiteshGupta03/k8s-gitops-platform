@@ -29,10 +29,12 @@ alertmanager:
 
 grafana:
   enabled: true
+
   admin:
     existingSecret: monitoring-grafana-admin
     userKey: admin-user
     passwordKey: admin-password
+
   persistence:
     type: pvc
     enabled: true
@@ -40,13 +42,24 @@ grafana:
     accessModes:
       - ReadWriteOnce
     size: 1Gi
+
+  startupProbe:
+    httpGet:
+      path: /healthz
+      port: grafana
+      scheme: HTTP
+    periodSeconds: 10
+    timeoutSeconds: 5
+    failureThreshold: 60
+    successThreshold: 1
+
   resources:
     requests:
-      cpu: 50m
-      memory: 128Mi
-    limits:
-      cpu: 200m
+      cpu: 100m
       memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 768Mi
 
 prometheusOperator:
   enabled: true
