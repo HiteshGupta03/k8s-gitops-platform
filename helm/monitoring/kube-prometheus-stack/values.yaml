@@ -25,7 +25,34 @@ kubeScheduler:
 
 alertmanager:
   enabled: true
+  config:
+    global:
+      resolve_timeout: 5m
+
+    route:
+      group_by:
+        - alertname
+        - namespace
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 4h
+      receiver: "null"
+      routes:
+        - receiver: slack-notifications
+          matchers:
+            - 'alertname=~"NodeHighCPUUsage|NodeHighMemoryUsage|PrometheusTargetDown|MBeautyCakesPodCrashLooping|MBeautyCakesContainerRestarting|MBeautyCakesDeploymentUnavailable"'
+
+    receivers:
+      - name: "null"
+
+      - name: slack-notifications
+        slack_configs:
+          - api_url_file: /etc/alertmanager/secrets/alertmanager-slack/slack-webhook-url
+            channel: "#k8s-alerts"
+            send_resolved: true
   alertmanagerSpec:
+    secrets:
+      - alertmanager-slack
     replicas: 1
     retention: 24h
     resources:
