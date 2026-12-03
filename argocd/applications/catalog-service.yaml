@@ -3,17 +3,30 @@ kind: Application
 metadata:
   name: catalog-service
   namespace: argocd
+
 spec:
   project: default
+
   source:
     repoURL: https://github.com/HiteshGupta03/k8s-gitops-platform.git
     targetRevision: main
     path: helm/catalog-service
     helm:
       releaseName: catalog-service
+
   destination:
     server: https://kubernetes.default.svc
     namespace: mbeautycakes
+
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      name: catalog-service
+      namespace: mbeautycakes
+      jsonPointers:
+        - /spec/replicas
+
   syncPolicy:
     syncOptions:
       - CreateNamespace=false
+      - RespectIgnoreDifferences=true
