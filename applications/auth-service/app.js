@@ -10,10 +10,20 @@ const app = express();
 
 const authRoutes = require("./src/routes/auth.routes");
 
+const {
+    metricsMiddleware,
+    metricsHandler
+} = require("./src/monitoring/metrics");
+
 // Security and middleware
 app.use(helmet());
 app.use(cors());
+
+// Prometheus HTTP metrics collection
+app.use(metricsMiddleware);
+
 app.use(express.json({ limit: "10kb" }));
+
 
 // Application health check
 app.get("/health", (req, res) => {
@@ -22,6 +32,9 @@ app.get("/health", (req, res) => {
         service: "auth-service"
     });
 });
+
+// Prometheus metrics endpoint
+app.get("/metrics", metricsHandler);
 
 app.use("/api", authRoutes);
 
