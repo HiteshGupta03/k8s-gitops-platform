@@ -131,3 +131,88 @@ prometheus:
           resources:
             requests:
               storage: 5Gi
+
+additionalPrometheusRulesMap:
+  platform-health-alerts:
+    groups:
+      - name: infrastructure-health
+        rules:
+          - alert: NodeHighCPUUsage
+            expr: |
+              100 * (1 - avg by (instance) (
+                rate(node_cpu_seconds_total{mode="idle"}[5m])
+              )) > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: Kubernetes node CPU usage is high
+              description: Node {{ $labels.instance }} CPU usage is above 85%.
+
+          - alert: NodeHighMemoryUsage
+            expr: |
+              100 * (
+                1 - (
+                  node_memory_MemAvailable_bytes /
+                  node_memory_MemTotal_bytes
+                )
+              ) > 85
+            for: 5m
+            labels:
+              severity: warning
+            annotations:
+              summary: Kubernetes node memory usage is high
+              description: Node {{ $labels.instance }} memory usage is above 85%.
+
+          - alert: PrometheusTargetDown
+            expr: up == 0
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: Prometheus target is unavailable
+              description: Target {{ $labels.job }} at {{ $labels.instance }} is DOWN.
+
+      - name: mbeautycakes-application-health
+        rules:
+          - alert: MBeautyCakesPodCrashLooping
+            expr: |
+              kube_pod_container_status_waiting_reason{
+                namespace="mbeautycakes",
+                reason="CrashLoopBackOff"
+              } == 1
+            for: 2m
+            labels:
+              severity: critical
+            annotations:
+              summary: Application pod is in CrashLoopBackOff
+              description: Pod {{ $labels.pod }} in namespace {{ $labels.namespace }} is crash looping.
+
+          - alert: MBeautyCakesContainerRestarting
+            expr: |
+              increase(
+                kube_pod_container_status_restarts_total{
+                  namespace="mbeautycakes"
+                }[10m]
+              ) > 2
+            labels:
+              severity: warning
+            annotations:
+              summary: Application container restarted repeatedly
+              description: Container {{ $labels.container }} in pod {{ $labels.pod }} restarted more than twice in 10 minutes.
+
+          - alert: MBeautyCakesDeploymentUnavailable
+            expr: |
+              kube_deployment_spec_replicas{
+                namespace="mbeautycakes"
+              }
+              >
+              kube_deployment_status_replicas_available{
+                namespace="mbeautycakes"
+              }
+            for: 5m
+            labels:
+              severity: critical
+            annotations:
+              summary: Application deployment has unavailable replicas
+              description: Deployment {{ $labels.deployment }} has fewer available replicas than desired.
