@@ -9,9 +9,17 @@ const catalogRoutes = require("./src/routes/catalog.routes");
 
 const app = express();
 
+const {
+    metricsMiddleware,
+    metricsHandler
+} = require("./src/monitoring/metrics");
+
 // Security middleware
 app.use(helmet());
 app.use(cors());
+
+// Prometheus HTTP metrics collection
+app.use(metricsMiddleware);
 
 // Request body parsing
 app.use(express.json({ limit: "10kb" }));
@@ -23,6 +31,9 @@ app.get("/health", (req, res) => {
         service: "catalog-service"
     });
 });
+
+// Prometheus metrics endpoint
+app.get("/metrics", metricsHandler);
 
 // Database readiness check
 app.get("/ready", async (req, res) => {

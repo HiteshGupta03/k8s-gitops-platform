@@ -2,12 +2,17 @@ replicaCount: 1
 
 image:
   repository: docker.io/library/mbeautycakes-order-service
-  tag: "1.0.0"
+  tag: "1.1.0"
   pullPolicy: Never
 
 service:
   type: ClusterIP
   port: 5003
+
+serviceMonitor:
+  enabled: true
+  interval: 30s
+  path: /metrics
 
 existingSecret: order-secrets
 

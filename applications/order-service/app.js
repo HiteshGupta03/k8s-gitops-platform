@@ -8,8 +8,17 @@ const orderRoutes = require("./src/routes/order.routes");
 
 const app = express();
 
+const {
+    metricsMiddleware,
+    metricsHandler
+} = require("./src/monitoring/metrics");
+
 app.use(helmet());
 app.use(cors());
+
+// Prometheus HTTP metrics collection
+app.use(metricsMiddleware);
+
 app.use(express.json({ limit: "20kb" }));
 
 // Health check
@@ -19,6 +28,9 @@ app.get("/health", (req, res) => {
         service: "order-service"
     });
 });
+
+// Prometheus metrics endpoint
+app.get("/metrics", metricsHandler);
 
 // Database readiness check
 app.get("/ready", async (req, res) => {
