@@ -1,0 +1,17 @@
+
+aws_region   = "ap-south-1"
+project_name = "k8s-capstone-project"
+environment  = "dev"
+cluster_name = "k8s-capstone-dev"
+
+vpc_id = "vpc-0450d6ccd81d6e0d3"
+
+public_subnet_ids = [
+  "subnet-0f3786fed396bb17d",
+  "subnet-0623cf56e9567f674"
+]
+
+private_subnet_ids = [
+  "subnet-06564b7dd1d63e36d",
+  "subnet-00283edc6b84ba897"
+]
