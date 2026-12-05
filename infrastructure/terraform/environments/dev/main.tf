@@ -12,6 +12,8 @@ module "iam" {
   source = "../../modules/iam"
 
   cluster_name = var.cluster_name
+
+  access_trusted_principal_arn = var.access_trusted_principal_arn
 }
 module "eks" {
   source = "../../modules/eks"
@@ -34,6 +36,8 @@ module "eks" {
   cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
 
   load_balancer_controller_role_arn = module.iam.load_balancer_controller_role_arn
+  staging_developer_role_arn        = module.iam.staging_developer_role_arn
+  production_readonly_role_arn      = module.iam.production_readonly_role_arn
 
   node_instance_types = var.node_instance_types
 }

@@ -46,3 +46,7 @@ variable "node_instance_types" {
   type        = list(string)
   default     = ["m7i-flex.large"]
 }
+variable "access_trusted_principal_arn" {
+  description = "IAM principal permitted to assume the restricted EKS access roles"
+  type        = string
+}
