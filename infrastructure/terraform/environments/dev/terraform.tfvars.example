@@ -15,3 +15,10 @@ private_subnet_ids = [
   "subnet-06564b7dd1d63e36d",
   "subnet-00283edc6b84ba897"
 ]
+
+# Replace this documentation IP with your actual public IPv4 CIDR.
+# Example: 198.51.100.10/32
+cluster_endpoint_public_access_cidrs = ["198.51.100.10/32"]
+
+# EKS worker node instance types
+node_instance_types = ["m7i-flex.large"]

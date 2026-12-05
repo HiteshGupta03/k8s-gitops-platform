@@ -13,3 +13,33 @@ module "iam" {
 
   cluster_name = var.cluster_name
 }
+module "eks" {
+  source = "../../modules/eks"
+
+  cluster_name = var.cluster_name
+  project_name = var.project_name
+  environment  = var.environment
+
+  kubernetes_version = "1.37"
+
+  cluster_role_arn = module.iam.cluster_role_arn
+  node_role_arn    = module.iam.node_role_arn
+  cni_role_arn     = module.iam.cni_role_arn
+
+  ebs_csi_role_arn = module.iam.ebs_csi_role_arn
+
+  control_plane_subnet_ids = module.networking.private_subnet_ids
+  node_subnet_ids          = module.networking.public_subnet_ids
+
+  cluster_endpoint_public_access_cidrs = var.cluster_endpoint_public_access_cidrs
+
+  load_balancer_controller_role_arn = module.iam.load_balancer_controller_role_arn
+
+  node_instance_types = var.node_instance_types
+}
+module "ecr" {
+  source = "../../modules/ecr"
+
+  project_name = var.project_name
+  environment  = var.environment
+}

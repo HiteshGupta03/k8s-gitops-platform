@@ -37,3 +37,12 @@ variable "private_subnet_ids" {
   description = "Existing private subnet IDs"
   type        = set(string)
 }
+variable "cluster_endpoint_public_access_cidrs" {
+  description = "Allowed public IPv4 CIDRs for EKS API access"
+  type        = set(string)
+}
+variable "node_instance_types" {
+  description = "EC2 instance types for EKS worker nodes"
+  type        = list(string)
+  default     = ["m7i-flex.large"]
+}
