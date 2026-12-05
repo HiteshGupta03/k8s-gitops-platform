@@ -8,4 +8,5 @@ mysql:
     storageClassName: gp3
 
 serviceMonitor:
-  enabled: false
+  enabled: true
+
