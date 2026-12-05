@@ -1,0 +1,47 @@
+﻿# EKS-specific overrides for kube-prometheus-stack
+
+alertmanager:
+  alertmanagerSpec:
+    storage:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 1Gi
+
+grafana:
+  persistence:
+    storageClassName: gp3
+    size: 1Gi
+
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard
+      labelValue: "1"
+      searchNamespace: monitoring
+
+prometheus:
+  prometheusSpec:
+    retention: 3d
+    retentionSize: 2GB
+
+    # Discover ServiceMonitors in the application namespace.
+    serviceMonitorSelector:
+      matchLabels:
+        release: monitoring
+    serviceMonitorSelectorNilUsesHelmValues: false
+    serviceMonitorNamespaceSelector: {}
+
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 3Gi
