@@ -1,0 +1,11 @@
+image:
+  repository: 597692077614.dkr.ecr.ap-south-1.amazonaws.com/k8s-capstone-project-dev-auth-service
+  tag: "1.1.0"
+  pullPolicy: IfNotPresent
+
+mysql:
+  persistence:
+    storageClassName: gp3
+
+serviceMonitor:
+  enabled: false
