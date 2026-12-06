@@ -1,0 +1,17 @@
+flowchart TD
+    DEV[Developer] --> PR[Commit / Pull Request]
+    PR --> PLATFORM[GitHub: k8s-gitops-platform<br/>Application code, Dockerfiles, Helm charts]
+    PR --> CONFIG[GitHub: k8s-gitops-config<br/>Applications, Projects, namespaces, RBAC]
+    CONFIG --> ROOT[Argo CD root Application: gitops-config]
+    ROOT --> CHILD[Child Argo CD Applications]
+    CHILD --> HELM[Helm charts and environment values]
+    HELM --> K8S[Kubernetes resources on EKS]
+    K8S --> HEALTH[Health / Sync status]
+    K8S --> PROM[Prometheus ServiceMonitors]
+    PROM --> GRAF[Grafana dashboards]
+    PROM --> AM[Alertmanager]
+    AM --> SLACK[Slack firing / resolved notifications]
+
+    TF[Terraform configuration] --> AWS[AWS VPC, EKS, IAM, node group]
+    AWS --> K8S
+    NOTE[Secrets are provisioned securely outside Git] -.-> K8S

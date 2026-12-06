@@ -1,0 +1,39 @@
+flowchart TB
+    U[Customers / Browser] --> ALB[AWS ALB / Ingress]
+    ALB --> FE[React Frontend / Nginx]
+    FE --> AUTH[Auth Service :5001]
+    FE --> CAT[Catalog Service :5002]
+    FE --> ORD[Order Service :5003]
+    AUTH --> ADB[(auth_db / MySQL)]
+    CAT --> CDB[(catalog_db / MySQL)]
+    ORD --> ODB[(orders_db / MySQL)]
+    ORD -. product lookup API .-> CAT
+
+    subgraph EKS[Amazon EKS — k8s-capstone-dev]
+      subgraph APP[mbeautycakes namespace]
+        FE
+        AUTH
+        CAT
+        ORD
+        ADB
+        CDB
+        ODB
+      end
+      subgraph OBS[monitoring namespace]
+        PROM[Prometheus]
+        GRAF[Grafana]
+        AM[Alertmanager]
+        KS[kube-state-metrics]
+        NE[Node Exporter DaemonSet]
+        PROM --> GRAF
+        PROM --> AM
+        KS --> PROM
+        NE --> PROM
+      end
+      AUTH -. ServiceMonitor /metrics .-> PROM
+      CAT -. ServiceMonitor /metrics .-> PROM
+      ORD -. ServiceMonitor /metrics .-> PROM
+    end
+    AM --> SLACK[Slack #k8s-alerts]
+    TF[Terraform] -. provisions .-> EKS
+    ARGO[Argo CD] -. reconciles Helm charts from Git .-> APP

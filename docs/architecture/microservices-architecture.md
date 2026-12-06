@@ -1,145 +1,59 @@
+# mBeautyCakes Platform Architecture
 
-# mBeautyCakes Microservices Architecture
+## Overview
 
-## 1. Project Overview
+mBeautyCakes is deployed as a small microservices application on Amazon EKS. The frontend is a React application built with Vite and served by Nginx. Three Node.js/Express services own their respective data stores: Auth, Catalog and Order.
 
-The existing mBeautyCakes application will be evolved into a
-microservices-based application deployed on Kubernetes.
+## Application services and data ownership
 
-The platform will use Docker, Kubernetes, Helm, ArgoCD,
-Terraform, Ansible, Prometheus and Grafana.
+| Component | Responsibility | Service port | Database |
+|---|---|---:|---|
+| Frontend | Customer-facing UI | 80 | None |
+| Auth Service | Registration, login and JWT issuance | 5001 | `auth_db` |
+| Catalog Service | Cake catalogue, categories and pricing | 5002 | `catalog_db` |
+| Order Service | Order creation, management and tracking | 5003 | `orders_db` |
 
-## 2. Application Components
+Each API owns its database. The Order Service obtains product information through the Catalog Service API rather than directly querying the Catalog database.
 
-### Frontend
-- React
-- Vite
-- Nginx
-- Customer-facing user interface
+## Request flow
 
-### Auth Service
-- Node.js
-- Express.js
-- JWT authentication
-- bcrypt password hashing
-- User registration and login
-- Database: auth_db
-
-### Catalog Service
-- Node.js
-- Express.js
-- Cake listing and product information
-- Categories and pricing
-- Database: catalog_db
-
-### Order Service
-- Node.js
-- Express.js
-- Order creation and management
-- Order tracking
-- Admin order management
-- Database: orders_db
-
-## 3. Application Architecture
-
-```text
-                     Internet
-                        |
-                        v
-                Kubernetes Ingress
-                        |
-                        v
-                 React Frontend
-                        |
-          +-------------+-------------+
-          |             |             |
-          v             v             v
-      Auth Service  Catalog Service  Order Service
-          |             ^             |
-          v             |             |
-       auth_db          +-------------+
-                        |
-                     orders_db
-
-                   catalog_db
-                       ^
-                       |
-                 Catalog Service
-```
-
-## 4. Database Ownership
-
-| Database | Owner | Tables |
-|---|---|---|
-| auth_db | Auth Service | users |
-| catalog_db | Catalog Service | cakes |
-| orders_db | Order Service | orders, order_items |
-
-Each service owns its data and accesses its own database.
-
-The Order Service obtains product information through
-the Catalog Service API instead of directly querying
-the Catalog Service database.
-
-## 5. API Routing
+1. A user reaches the application through the AWS Load Balancer Controller-managed Ingress/ALB.
+2. The Ingress routes `/` to the frontend and API paths to the relevant ClusterIP service.
+3. The frontend calls Auth, Catalog and Order APIs.
+4. Auth validates credentials and issues JWTs; protected API requests carry the token.
+5. Each service reads/writes only its own MySQL database.
 
 | Path | Destination |
 |---|---|
-| / | Frontend |
-| /api/register | Auth Service |
-| /api/login | Auth Service |
-| /api/cakes | Catalog Service |
-| /api/orders | Order Service |
-| /api/admin/orders | Order Service |
+| `/` | Frontend |
+| `/api/register`, `/api/login` | Auth Service |
+| `/api/cakes` | Catalog Service |
+| `/api/orders`, `/api/admin/orders` | Order Service |
 
-More specific order paths will also route to Order Service.
+## AWS platform
 
-## 6. Authentication
+- Region: `ap-south-1`
+- EKS cluster: `k8s-capstone-dev`
+- VPC: `10.0.0.0/16`
+- Managed node group: `k8s-capstone-dev-workers`
+- Container registry: Amazon ECR
+- Persistent block storage: EBS CSI driver with `gp3` StorageClass
+- Infrastructure definition: Terraform modules for IAM and EKS; S3 remote state with locking/versioning configured in the Terraform backend.
 
-1. Customer registers or logs in.
-2. Auth Service validates credentials.
-3. Auth Service generates a JWT.
-4. Frontend sends the JWT with protected requests.
-5. Other services verify the JWT using securely
-   distributed verification keys.
+The managed node group has deliberately been scaled to zero to reduce costs. The EKS control plane and retained resources may still be billable. The diagrams describe the deployed architecture, not currently running worker capacity.
 
-Secrets must be stored securely and never committed
-to GitHub.
+## Kubernetes and GitOps
 
-## 7. Containerization
+Each application has its own Helm chart. Argo CD Applications in the separate `k8s-gitops-config` repository point to the charts in `k8s-gitops-platform`. The `gitops-config` root Application manages the child Applications and AppProjects. Staging and production foundation Applications create dedicated namespaces and namespace-scoped RBAC.
 
-Each application will have its own Dockerfile
-and independently versioned container image.
+The Catalog Service HPA is configured for 2–8 replicas using CPU (70%) and memory (80%) utilization targets. Catalog Deployment replica drift is ignored by Argo CD so that the HPA controls the replica count.
 
-## 8. Kubernetes Deployment
+## Observability
 
-The platform will use:
-- Kubernetes Deployments
-- Services
-- Ingress
-- ConfigMaps
-- Secrets
-- Horizontal Pod Autoscaler
-- Readiness and liveness probes
-- RBAC
+The `monitoring` namespace runs kube-prometheus-stack (chart version `94.4.0`): Prometheus, Grafana, Alertmanager, kube-state-metrics and Node Exporter. ServiceMonitors discover Auth, Catalog and Order `/metrics` endpoints. The custom Grafana dashboard has eight panels. Alertmanager routes selected infrastructure/application alerts to Slack, with `send_resolved: true`.
 
-## 9. GitOps
+Live validation recorded both worker Node Exporters as `UP`, Auth 1/1, Catalog 2/2 and Order 1/1 scrape targets as `UP`, and both Slack firing and resolved notifications delivered.
 
-ArgoCD will continuously compare the GitOps repository
-with the live Kubernetes cluster.
+## Diagram
 
-Application deployment changes will be made through
-reviewed Git changes.
-
-## 10. Monitoring
-
-Prometheus will collect metrics.
-
-Grafana will visualize:
-- CPU and memory
-- Request rate
-- Error rate
-- Pod restarts
-- Worker-node health
-
-Alertmanager will send notifications to Slack.
+See [`architecture.mmd`](architecture.mmd) for the Mermaid component diagram and [`gitops-workflow.mmd`](gitops-workflow.mmd) for deployment flow.
