@@ -22,3 +22,10 @@ cluster_endpoint_public_access_cidrs = ["198.51.100.10/32"]
 
 # EKS worker node instance types
 node_instance_types = ["m7i-flex.large"]
+
+# EKS worker group sizing for a normal live deployment.
+# For a cost pause, set node_min_size and node_desired_size to 0
+# in your local, uncommitted terraform.tfvars file.
+node_min_size     = 2
+node_desired_size = 2
+node_max_size     = 3

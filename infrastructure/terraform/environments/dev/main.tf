@@ -40,6 +40,9 @@ module "eks" {
   production_readonly_role_arn      = module.iam.production_readonly_role_arn
 
   node_instance_types = var.node_instance_types
+  node_min_size       = var.node_min_size
+  node_desired_size   = var.node_desired_size
+  node_max_size       = var.node_max_size
 }
 module "ecr" {
   source = "../../modules/ecr"

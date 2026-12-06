@@ -46,6 +46,23 @@ variable "node_instance_types" {
   type        = list(string)
   default     = ["m7i-flex.large"]
 }
+variable "node_min_size" {
+  description = "Minimum number of EKS worker nodes"
+  type        = number
+  default     = 2
+}
+
+variable "node_desired_size" {
+  description = "Desired number of EKS worker nodes"
+  type        = number
+  default     = 2
+}
+
+variable "node_max_size" {
+  description = "Maximum number of EKS worker nodes"
+  type        = number
+  default     = 3
+}
 variable "access_trusted_principal_arn" {
   description = "IAM principal permitted to assume the restricted EKS access roles"
   type        = string
