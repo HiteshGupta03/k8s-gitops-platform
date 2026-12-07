@@ -24,6 +24,10 @@ grafana:
       labelValue: "1"
       searchNamespace: monitoring
 
+# Node Exporter is managed by Ansible on EKS worker nodes.
+nodeExporter:
+  enabled: false
+
 prometheus:
   prometheusSpec:
     retention: 3d
@@ -35,6 +39,14 @@ prometheus:
         release: monitoring
     serviceMonitorSelectorNilUsesHelmValues: false
     serviceMonitorNamespaceSelector: {}
+
+    # Discover Ansible-managed ScrapeConfigs.
+    scrapeConfigSelector:
+      matchLabels:
+        release: monitoring
+    scrapeConfigNamespaceSelector:
+      matchLabels:
+        app.kubernetes.io/part-of: monitoring
 
     storageSpec:
       volumeClaimTemplate:
