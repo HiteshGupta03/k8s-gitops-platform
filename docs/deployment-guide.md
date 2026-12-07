@@ -53,7 +53,7 @@ The cluster API endpoint is access-restricted. If using SSM remote-host forwardi
 
 The `k8s-gitops-config` repository contains the root App-of-Apps configuration and child Applications. Apply or refresh the root Application only after confirming the repository path, branch and destination cluster. Review AppProject source/destination restrictions and each child Application's sync policy.
 
-Development applications should use the EKS overlay `values-eks-dev.yaml`, which selects ECR images. Staging and production foundation Applications manage their namespaces/RBAC. Keep production deployment approval/manual sync controls in place.
+Development applications should use the EKS overlay `values-eks-dev.yaml`, which selects ECR images. Staging and production foundation Applications automatically manage their respective namespaces and namespace-scoped RBAC. These foundation Applications do not provide a production application release approval gate. No production application workload release gate is currently verified. Before introducing production workloads, implement and test a separate approval mechanism, such as an explicitly controlled Argo CD sync or CI/CD environment approval.
 
 ## 6. Secrets
 

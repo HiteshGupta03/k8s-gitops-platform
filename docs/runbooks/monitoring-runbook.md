@@ -92,6 +92,8 @@ When performing a future test, use a clearly synthetic instance label (for examp
 | Port-forward connection refused | Confirm the relevant pod/service is running, restart the port-forward in a separate terminal, and verify local port availability. |
 | kubectl TLS timeout through SSM | Check current SSM target, remote EKS DNS and port 443 from the target, then verify local forwarding and kubeconfig TLS server name. Do not disable TLS verification. |
 
-## Cost-pause state
+## Runtime and cost state
 
-The node group is intentionally configured with `minSize=0` and `desiredSize=0` as of 6 December 2026. Therefore the live dashboard and monitoring pods are unavailable while workers remain at zero. Persistent volumes and EKS control plane may remain and may still incur charges. Resume workers only for a planned validation/demo and pause again afterward.
+The latest verified EKS state on 7 December 2026 was an ACTIVE managed node group with `minSize=0`, `desiredSize=2` and `maxSize=3`; both Kubernetes worker Nodes were `Ready`. The monitoring Argo CD Applications were verified Synced and Healthy. Before a demonstration, recheck worker capacity, monitoring pod readiness, Prometheus targets and Grafana dashboard data because runtime health can change.
+
+The EKS control plane and retained resources, including load balancers and EBS volumes, may still incur AWS charges. Review current usage and costs before scaling workers or changing retained resources.

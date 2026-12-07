@@ -16,7 +16,11 @@ Show Terraform module tree and the four Helm chart directories. Mention that the
 
 "Argo CD follows a separate GitOps repository. A root App-of-Apps Application manages the child service Applications and environment foundations. Staging and production have separate namespaces and RBAC. The Catalog HPA controls replica count, and Argo CD ignores the Deployment replica field so it does not fight the autoscaler."
 
-Show the two GitHub repositories and the Argo CD Application manifests. The four Dev service Applications are configured for automated sync and self-healing with pruning disabled (GitOps commit 92b7f37); Staging and Production remain manual-sync. Since the EKS worker group is paused at zero, explain that live reconciliation will resume when worker capacity is restored.
+Show the GitHub repositories and Argo CD Application manifests. All 11 child Applications are configured for automated sync and self-healing (`selfHeal: true`) with pruning disabled (`prune: false`), including Dev, Monitoring, Staging and Production foundation Applications. The root `gitops-config` Application has automated sync but retains `selfHeal: false` and is bootstrap-managed.
+
+Clarify that Staging and Production foundation Applications manage namespaces and namespace-scoped RBAC; they do not provide a production application release approval gate.
+
+The latest verified EKS state on 7 December 2026 was an ACTIVE worker node group with desired capacity 2 and both Kubernetes worker Nodes Ready. Recheck AWS capacity before the actual demo because runtime state can change.
 
 ## 1:25–2:25 — Monitoring
 

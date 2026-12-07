@@ -2,7 +2,7 @@
 
 A DevOps capstone implementing a containerized mBeautyCakes application on Amazon EKS with Terraform, Helm, Argo CD and Prometheus/Grafana monitoring.
 
-> **Runtime status (6 December 2026):** the EKS managed node group has been scaled to `minSize=0` and `desiredSize=0` to reduce compute charges. The EKS control plane and persistent AWS resources may still incur charges. Start the workers only when you need a live deployment or demonstration.
+> **Runtime status (7 December 2026):** the EKS managed node group `k8s-capstone-dev-workers` was verified ACTIVE with `minSize=0`, `desiredSize=2` and `maxSize=3`. Both Kubernetes worker Nodes were `Ready`. This is the latest verified state in this project session; recheck AWS before a later demonstration because capacity may change. The EKS control plane and retained AWS resources may still incur charges.
 
 ## Project at a glance
 
@@ -66,7 +66,13 @@ The EKS overlays select ECR images and `gp3` for the application MySQL PVCs. The
 - IAM roles are mapped through EKS access entries to the staging developer and production read-only Kubernetes groups.
 - Catalog's Argo CD Application ignores Deployment replica drift so the HPA can manage replicas without Argo CD overwriting them.
 
-The four development service Applications (Auth, Catalog, Frontend and Order) are configured for automated sync and self-healing with pruning disabled in GitOps commit 92b7f37. Staging and production foundation Applications remain manual-sync. Because the EKS worker group is paused at zero, live Argo CD reconciliation will resume when worker capacity is restored.
+All 11 child Applications are configured for automated sync and self-healing (`selfHeal: true`) with pruning disabled (`prune: false`). This includes the four Dev application workloads, Dev foundation, monitoring, monitoring foundation, Grafana dashboards, storage foundation, and Staging/Production foundation Applications.
+
+The root `gitops-config` Application has automated sync with pruning disabled but `selfHeal: false`. It remains bootstrap-managed and is intentionally excluded from its own Kustomization.
+
+The Staging and Production foundation Applications manage namespaces and namespace-scoped RBAC; they do not constitute a production application release approval gate.
+
+On 7 December 2026, root revision `4b13854608c1ce18674d74b2b1c314b405379bd1` was verified Synced and Healthy. All 11 child Applications were verified Synced and Healthy with automated sync, self-healing enabled and pruning disabled.
 
 ## Monitoring implementation and evidence
 
@@ -136,4 +142,8 @@ After scaling from zero, refresh kubeconfig and rediscover the current SSM-manag
 
 ## Final submission status
 
-The core EKS application, GitOps foundation and EKS monitoring path were live-validated before the cost pause. Development auto-sync/self-healing policy is committed (92b7f37), but live reconciliation is paused while the worker group is at zero. Use the [final submission checklist](docs/evidence/README.md) to verify remaining evidence and the separate Ansible repository before calling the full assignment complete.
+The core EKS application, GitOps foundation and EKS monitoring path have been live-validated. On 7 December 2026, the EKS node group was verified with desired capacity 2 and both worker Nodes Ready.
+
+GitOps child-Application automated sync and self-healing policy is committed in `4b13854` and verified on EKS: all 11 child Applications were Synced and Healthy with `selfHeal: true` and `prune: false`. The root Application intentionally retains `selfHeal: false`.
+
+The Catalog HPA configuration and live EKS metrics have been verified, but the recorded scale-up/scale-down load test is local Docker Desktop evidence, not an EKS load test. Use the [final submission checklist](docs/evidence/README.md) to verify remaining evidence and the separate Ansible repository before calling the full assignment complete.
