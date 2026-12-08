@@ -10,7 +10,7 @@ Show `docs/architecture/architecture.mmd` rendered as a Mermaid diagram.
 
 "Terraform provisions the VPC, EKS cluster, managed node group, IAM access and supporting components. Container images are stored in ECR. Four Helm charts define the application workloads and environment overlays select the ECR image tags and gp3 storage settings."
 
-Show Terraform module tree and the four Helm chart directories. Mention that the runtime node group is currently at zero to control AWS costs.
+Show Terraform module tree and the four Helm chart directories. The latest Terraform reconciliation on 8 December 2026 set the EKS worker node group to `minSize=2`, `desiredSize=2` and `maxSize=3`; the final Terraform plan reported no changes. Recheck live capacity and AWS cost before recording. If the cluster is deliberately cost-paused for the recording, explain that clearly and use saved evidence rather than implying the workloads are live.
 
 ## 0:55–1:25 — GitOps
 
@@ -20,13 +20,11 @@ Show the GitHub repositories and Argo CD Application manifests. All 11 child App
 
 Clarify that Staging and Production foundation Applications manage namespaces and namespace-scoped RBAC; they do not provide a production application release approval gate.
 
-The latest verified EKS state on 7 December 2026 was an ACTIVE worker node group with desired capacity 2 and both Kubernetes worker Nodes Ready. Recheck AWS capacity before the actual demo because runtime state can change.
-
 ## 1:25–2:25 — Monitoring
 
 "The monitoring stack uses Prometheus, Grafana, Alertmanager, kube-state-metrics and Node Exporter. ServiceMonitors scrape Auth, Catalog and Order. The custom dashboard shows service availability, request rate, error rate, p50/p95 latency, CPU, memory and restarts."
 
-Show `docs/evidence/grafana-microservices-health-dashboard.webp` and Prometheus targets. Previously observed target counts were Auth 1/1, Catalog 2/2, Order 1/1 and Node Exporter 2/2.
+Show `docs/evidence/grafana-microservices-health-dashboard.webp` and Prometheus targets. Previously observed target counts were Auth 1/1, Catalog 2/2, Order 1/1 and Node Exporter 2/2. If showing the separate cluster compute overview dashboard, note that its CPU Utilisation and Memory Utilisation summary tiles previously displayed No data until that issue is fixed.
 
 ## 2:25–2:50 — Alerting
 
@@ -36,12 +34,13 @@ Show `docs/evidence/slack-alert-firing-resolved.webp`. Clarify that this was a s
 
 ## 2:50–3:00 — Wrap-up
 
-"The project demonstrates infrastructure as code, Helm packaging, GitOps delivery, namespace RBAC, autoscaling and observability. The AWS node group is paused to control costs; the source and configuration remain in GitHub."
+"The project demonstrates infrastructure as code, Helm packaging, GitOps delivery, namespace RBAC, autoscaling and observability. The Terraform-managed development node group is configured for two minimum and desired workers at the latest verified reconciliation. AWS cost can be reduced by a reviewed Terraform cost-pause configuration after evidence collection."
 
 ## Demo preparation checklist
 
-- [ ] Decide whether AWS runtime will be restored for the demo; check costs first.
-- [ ] If runtime is paused, use saved screenshots and explain the pause transparently.
+- [ ] Recheck AWS worker capacity, EKS health and actual current spend before recording.
+- [ ] Decide whether AWS runtime will remain live or be deliberately cost-paused; explain the actual state transparently.
 - [ ] Confirm no credentials, tokens or Slack webhook values are visible.
 - [ ] Open the architecture diagram, GitHub repositories, HPA evidence, Grafana evidence and Slack evidence before recording.
-- [ ] Record a single short run-through and check audio/readability.
+- [ ] If the cluster compute overview dashboard is shown, fix and verify the two No data summary tiles first.
+- **Deferred by user:** Recording and video-link publishing are intentionally out of scope until explicitly requested.

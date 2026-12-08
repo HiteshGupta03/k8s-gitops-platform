@@ -2,20 +2,21 @@
 
 A DevOps capstone implementing a containerized mBeautyCakes application on Amazon EKS with Terraform, Helm, Argo CD and Prometheus/Grafana monitoring.
 
-> **Runtime status (7 December 2026):** the EKS managed node group `k8s-capstone-dev-workers` was verified ACTIVE with `minSize=0`, `desiredSize=2` and `maxSize=3`. Both Kubernetes worker Nodes were `Ready`. This is the latest verified state in this project session; recheck AWS before a later demonstration because capacity may change. The EKS control plane and retained AWS resources may still incur charges.
+> **Runtime status (8 December 2026):** Terraform successfully updated the EKS managed node group `k8s-capstone-dev-workers` to `minSize=2`, `desiredSize=2` and `maxSize=3`. The apply changed one resource in place (0 added, 1 changed, 0 destroyed), and the final Terraform plan returned **No changes**. Both Kubernetes worker Nodes were last confirmed `Ready` on 7 December 2026; recheck live readiness before a later demonstration. The EKS control plane and retained AWS resources continue to incur charges. See [the quantified cost model](docs/cost-estimate.md).
 
 ## Project at a glance
 
 - Four application workloads: React/Nginx frontend, Auth API, Catalog API and Order API.
 - Separate MySQL databases for Auth, Catalog and Orders.
-- AWS infrastructure provisioned with Terraform, including VPC, EKS, managed node group, IAM roles/access entries and S3 remote state.
+- AWS infrastructure provisioned with Terraform, including VPC integration, EKS, managed node group, IAM roles/access entries and S3 remote state.
 - Images stored in Amazon ECR and deployed with four Helm charts.
 - Argo CD App-of-Apps configuration maintained in a separate GitOps repository.
-- Staging and production namespaces with namespace-scoped RBAC foundations and IAM role mappings.
+- Staging and production namespaces with namespace-scoped RBAC foundations.
 - kube-prometheus-stack with Prometheus, Grafana, Alertmanager, kube-state-metrics and Node Exporter.
 - ServiceMonitor integration for Auth, Catalog and Order services.
 - Catalog HPA configured for 2–8 replicas with CPU and memory targets.
 - Slack firing and resolved notification delivery verified with a synthetic test alert.
+- Ansible playbooks for worker setup, Node Exporter, Prometheus target configuration and Alertmanager values; Node Exporter check-mode and normal execution were verified on both EKS workers on 8 December 2026.
 
 ## Related repositories
 
@@ -23,7 +24,7 @@ A DevOps capstone implementing a containerized mBeautyCakes application on Amazo
 |---|---|
 | [k8s-gitops-platform](https://github.com/HiteshGupta03/k8s-gitops-platform) | Application source, Dockerfiles, Helm charts, Terraform and platform documentation |
 | [k8s-gitops-config](https://github.com/HiteshGupta03/k8s-gitops-config) | Argo CD Applications/AppProjects, namespaces and environment RBAC |
-| [k8s-ansible-config](https://github.com/HiteshGupta03/k8s-ansible-config) | Separate Ansible configuration repository; complete its roles/playbooks and validation before claiming the Ansible assignment requirement as finished |
+| [k8s-ansible-config](https://github.com/HiteshGupta03/k8s-ansible-config) | AWS EC2 dynamic inventory and SSM-based Ansible automation for node setup, Node Exporter, Prometheus configuration and Alertmanager configuration. Node Exporter check-mode and normal execution passed on both EKS workers; latest related commit: `a111e40`. |
 
 ## Architecture
 
@@ -31,7 +32,7 @@ See [implemented platform architecture](docs/architecture/microservices-architec
 
 ## Repository structure
 
-```text
+~~~text
 k8s-gitops-platform/
 ├── applications/                 # Frontend and microservice source
 ├── helm/
@@ -44,7 +45,7 @@ k8s-gitops-platform/
 ├── k8s/monitoring/                # Grafana dashboard ConfigMap
 ├── docs/                          # Architecture, runbooks, demo and evidence
 └── scripts/                       # Project automation scripts
-```
+~~~
 
 ## Implemented application components
 
@@ -81,12 +82,12 @@ The EKS monitoring release uses `kube-prometheus-stack` chart version `94.4.0`. 
 - Prometheus: 3 GiB PVC, 3-day retention (configured in the EKS overlay/base values).
 - Grafana: 1 GiB PVC.
 - Alertmanager: 1 GiB PVC.
-- Node Exporter: verified `UP` on both EKS workers during the live test.
-- Application scrape targets: Auth 1/1, Catalog 2/2 and Order 1/1 `UP` during the live test.
+- Node Exporter: Ansible normal execution verified metrics on both EKS workers on 8 December 2026.
+- Application scrape targets: Auth 1/1, Catalog 2/2 and Order 1/1 `UP` during the prior live monitoring test.
 - Grafana custom dashboard: eight panels for availability, request rate, 4xx/5xx rate, p50/p95 latency, CPU, memory and container restarts.
 - Slack: synthetic firing and resolved notifications were both received in `#k8s-alerts`.
 
-Evidence is indexed in [docs/evidence/README.md](docs/evidence/README.md). Synthetic alert delivery verifies the notification path; it does not represent a real node CPU incident.
+Evidence is indexed in [docs/evidence/README.md](docs/evidence/README.md). The separate cluster compute overview dashboard previously showed No data in its CPU Utilisation and Memory Utilisation summary tiles; this remains a cleanup item. Synthetic alert delivery verifies the notification path; it does not represent a real node CPU incident.
 
 ## Autoscaling
 
@@ -101,7 +102,7 @@ Scale-up and scale-down evidence is recorded in `docs/evidence/catalog-hpa-autos
 
 ## Deployment guide
 
-Follow [docs/deployment-guide.md](docs/deployment-guide.md). Do not run Terraform apply or scale workers up merely to read the documentation.
+Follow [docs/deployment-guide.md](docs/deployment-guide.md). The current Terraform-managed worker intent is two minimum and desired workers; recheck AWS capacity and cost before a live deployment.
 
 ## Monitoring runbook
 
@@ -109,29 +110,15 @@ See [docs/runbooks/monitoring-runbook.md](docs/runbooks/monitoring-runbook.md) f
 
 ## Cost and pause/resume
 
-See [docs/cost-estimate.md](docs/cost-estimate.md). Scaling the managed node group to zero reduces worker compute charges but does **not** stop EKS control-plane, load balancer, EBS, public IPv4, data transfer or other retained-resource costs.
+See [docs/cost-estimate.md](docs/cost-estimate.md) for an indicative Mumbai-region monthly model. The current baseline estimate is approximately **US$262.71/month** for two continuously running workers under the stated low-traffic and storage assumptions. It is not an invoice; validate actual charges in AWS Cost Explorer.
 
-Current pause setting:
+The current worker capacity is two minimum and desired workers, maximum three. Verify it with:
 
-```bash
-aws eks describe-nodegroup \
-  --cluster-name k8s-capstone-dev \
-  --nodegroup-name k8s-capstone-dev-workers \
-  --region ap-south-1 \
-  --query 'nodegroup.scalingConfig' --output table
-```
+~~~bash
+aws eks describe-nodegroup --cluster-name k8s-capstone-dev --nodegroup-name k8s-capstone-dev-workers --region ap-south-1 --query 'nodegroup.scalingConfig' --output table
+~~~
 
-Resume workers only when needed, after reviewing current cost and capacity:
-
-```bash
-aws eks update-nodegroup-config \
-  --cluster-name k8s-capstone-dev \
-  --nodegroup-name k8s-capstone-dev-workers \
-  --scaling-config minSize=2,maxSize=3,desiredSize=2 \
-  --region ap-south-1
-```
-
-After scaling from zero, refresh kubeconfig and rediscover the current SSM-managed instance ID; do not reuse the old worker instance ID or stale private endpoint IPs.
+For a durable cost pause, update both `node_min_size` and `node_desired_size` to zero in the local ignored `terraform.tfvars`, review a Terraform plan, and apply only the saved reviewed plan. Restore both values to two and repeat the reviewed plan/apply process before a live demo. A direct AWS CLI change without matching Terraform inputs creates drift. Scaling workers to zero does not stop EKS control-plane, ALB, public IPv4, persistent EBS or other retained-resource charges.
 
 ## Security notes
 
@@ -142,8 +129,8 @@ After scaling from zero, refresh kubeconfig and rediscover the current SSM-manag
 
 ## Final submission status
 
-The core EKS application, GitOps foundation and EKS monitoring path have been live-validated. On 7 December 2026, the EKS node group was verified with desired capacity 2 and both worker Nodes Ready.
+The core EKS application, GitOps foundation and EKS monitoring path have been live-validated. Terraform formatting and validation passed, the S3 remote state was read successfully, and on 8 December 2026 a reviewed Terraform apply updated only the managed node group's minimum capacity. The final plan reported **No changes**.
 
-GitOps child-Application automated sync and self-healing policy is committed in `4b13854` and verified on EKS: all 11 child Applications were Synced and Healthy with `selfHeal: true` and `prune: false`. The root Application intentionally retains `selfHeal: false`.
+The Ansible Node Exporter check-mode fix was verified in check mode and normal execution on both EKS workers, then committed and pushed to the Ansible repository as `a111e40`. The GitOps child-Application sync and self-healing policy remains verified from 7 December 2026. The Catalog HPA configuration and live EKS metrics have been verified, but the recorded scale-up/scale-down load test is local Docker Desktop evidence, not an EKS load test.
 
-The Catalog HPA configuration and live EKS metrics have been verified, but the recorded scale-up/scale-down load test is local Docker Desktop evidence, not an EKS load test. Use the [final submission checklist](docs/evidence/README.md) to verify remaining evidence and the separate Ansible repository before calling the full assignment complete.
+Known remaining items include the two cluster compute dashboard summary tiles showing No data, a final Cost Explorer comparison, and the final evidence/submission review. Demo recording/link is intentionally deferred until explicitly requested. Use the [final submission checklist](docs/evidence/README.md) before calling the complete assignment finished.

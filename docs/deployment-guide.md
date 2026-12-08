@@ -1,59 +1,61 @@
 # Deployment Guide
 
-This guide documents the repeatable deployment path. The current EKS node group is intentionally scaled to zero for cost control. Do not run the live deployment steps unless you have decided to incur the resulting AWS charges.
+This guide documents the repeatable deployment path for the mBeautyCakes Kubernetes GitOps Platform.
+
+> **Runtime snapshot (8 December 2026):** Terraform successfully updated the EKS managed node group `k8s-capstone-dev-workers` to `minSize=2`, `desiredSize=2` and `maxSize=3`. The final Terraform plan returned **No changes**. Both Kubernetes worker Nodes were last confirmed `Ready` on 7 December 2026; recheck node readiness before a later demonstration. See [cost-estimate.md](cost-estimate.md) for the indicative Mumbai-region cost model. Do not run live deployment steps without reviewing the resulting AWS charges.
 
 ## 1. Prerequisites
 
 - AWS CLI authenticated to account `597692077614`, region `ap-south-1`.
-- Terraform version compatible with the repository's `required_version` (check `infrastructure/terraform/versions.tf`).
-- `kubectl`, Helm 3/4 compatible with the charts, Git and Docker.
-- Access to the three GitHub repositories.
-- Required application credentials supplied through secure Kubernetes Secrets; never commit their values.
+- Terraform version compatible with `infrastructure/terraform/versions.tf` and the repository lock file.
+- `kubectl`, Helm compatible with the charts, Git and Docker.
+- Access to all three GitHub repositories.
+- Required application and monitoring credentials supplied through secure Kubernetes Secrets; never commit their values.
+- A local, ignored `terraform.tfvars` file in `infrastructure/terraform/environments/dev`. The file is excluded by `infrastructure/terraform/.gitignore`; do not commit it. Use actual VPC/subnet IDs, a restricted EKS API CIDR allowlist and the intended trusted IAM principal. Do not copy the documentation-only `198.51.100.10/32` placeholder from the example file.
 
-## 2. Infrastructure provisioning
+## 2. Infrastructure provisioning and Terraform safety
 
-Terraform root: `infrastructure/terraform/environments/dev`.
+Terraform root: `infrastructure/terraform/environments/dev`. The environment uses the S3 backend configured in `provider.tf` and S3 lockfile-based state locking.
 
-```powershell
-Set-Location infrastructure/terraform/environments/dev
-terraform init
+```bash
+cd infrastructure/terraform/environments/dev
+terraform init -input=false -lockfile=readonly
 terraform validate
-terraform plan -out=dev.tfplan
-terraform show dev.tfplan
-# Review the plan carefully before applying.
-terraform apply dev.tfplan
+terraform fmt -check -recursive ../../..
+terraform plan -input=false -out=/tmp/k8s-capstone-dev.tfplan
+terraform show -no-color /tmp/k8s-capstone-dev.tfplan
+# Apply only after reviewing the exact saved plan and confirming its impact.
+terraform apply -input=false /tmp/k8s-capstone-dev.tfplan
 ```
 
-The project uses an S3 remote backend. Confirm backend configuration and AWS identity before running Terraform. Never commit Terraform state, plans or local `*.tfvars` files. Do not apply a plan that unexpectedly destroys VPC, EKS, databases or retained storage.
+Before any plan or apply, confirm AWS identity, region, local variable values and the S3 backend key. Never commit Terraform state, plans or local `*.tfvars` files. Do not apply a plan that unexpectedly destroys or replaces the VPC, EKS cluster, databases, load balancer or retained storage.
 
-## 3. Restore worker capacity only when required
+The 8 December 2026 reconciliation is complete: Terraform apply changed only the managed node group's minimum capacity from zero to two (0 added, 1 changed, 0 destroyed), and the subsequent plan reported **No changes**. That result describes the configuration at that verification point; make a fresh plan before a future infrastructure change.
 
-Current cost-pause configuration is `minSize=0`, `desiredSize=0`, `maxSize=3`.
+## 3. Verify or restore worker capacity
 
-```powershell
-aws eks update-nodegroup-config `
-  --cluster-name k8s-capstone-dev `
-  --nodegroup-name k8s-capstone-dev-workers `
-  --scaling-config minSize=2,maxSize=3,desiredSize=2 `
-  --region ap-south-1
+The current Terraform intent is `minSize=2`, `desiredSize=2`, `maxSize=3` with `m7i-flex.large` workers. Verify the live node group before deploying:
+
+```bash
+aws eks describe-nodegroup --cluster-name k8s-capstone-dev --nodegroup-name k8s-capstone-dev-workers --region ap-south-1 --query 'nodegroup.{Status:status,Scaling:scalingConfig,Health:health}' --output json
 ```
 
-Wait for the update to complete and verify the node group and EC2 workers. New workers receive new EC2 instance IDs; do not reuse the old SSM target ID.
+If the environment was deliberately cost-paused, restore `node_min_size = 2` and `node_desired_size = 2` in the local ignored `terraform.tfvars`, create and inspect a saved Terraform plan, then apply only that reviewed plan. Wait for the node group to become `ACTIVE`, and verify the Kubernetes Nodes become `Ready`. A direct AWS CLI scaling change is temporary and creates Terraform drift if the local Terraform inputs do not match.
 
 ## 4. Configure kubectl access
 
-```powershell
+```bash
 aws eks update-kubeconfig --name k8s-capstone-dev --region ap-south-1 --alias capstone-eks
-kubectl --context capstone-eks get nodes
+kubectl --context capstone-eks get nodes -o wide
 ```
 
-The cluster API endpoint is access-restricted. If using SSM remote-host forwarding, first discover a current SSM-managed instance in the cluster VPC, use the current EKS endpoint hostname and port 443, and validate the tunnel before running kubectl. Do not hardcode old worker IDs or stale EKS private IPs. Retain the correct TLS server name in kubeconfig; do not disable certificate verification.
+The cluster API endpoint is access-restricted. If using SSM remote-host forwarding, first discover a current SSM-managed instance in the cluster VPC, use the current EKS endpoint hostname and port 443, and validate the tunnel before running `kubectl`. Do not hardcode old worker IDs or stale EKS private IPs. Retain the correct TLS server name in kubeconfig; do not disable certificate verification.
 
 ## 5. Deploy application configuration through Argo CD
 
 The `k8s-gitops-config` repository contains the root App-of-Apps configuration and child Applications. Apply or refresh the root Application only after confirming the repository path, branch and destination cluster. Review AppProject source/destination restrictions and each child Application's sync policy.
 
-Development applications should use the EKS overlay `values-eks-dev.yaml`, which selects ECR images. Staging and production foundation Applications automatically manage their respective namespaces and namespace-scoped RBAC. These foundation Applications do not provide a production application release approval gate. No production application workload release gate is currently verified. Before introducing production workloads, implement and test a separate approval mechanism, such as an explicitly controlled Argo CD sync or CI/CD environment approval.
+Development applications should use the EKS overlay `values-eks-dev.yaml`, which selects ECR images. Staging and production foundation Applications manage their respective namespaces and namespace-scoped RBAC. These foundation Applications do not provide a production application release approval gate. No production application workload release gate is currently verified. Before introducing production workloads, implement and test a separate approval mechanism, such as an explicitly controlled Argo CD sync or CI/CD environment approval.
 
 ## 6. Secrets
 
@@ -75,7 +77,7 @@ The EKS overlay selects the `gp3` StorageClass, configures persistent storage an
 
 ## 8. Post-deployment validation
 
-```powershell
+```bash
 kubectl --context capstone-eks get nodes
 kubectl --context capstone-eks get applications -n argocd
 kubectl --context capstone-eks get pods -n mbeautycakes
@@ -85,18 +87,18 @@ kubectl --context capstone-eks get servicemonitors -n mbeautycakes
 kubectl --context capstone-eks get hpa -n mbeautycakes
 ```
 
-Verify Prometheus targets for Auth, Catalog and Order; confirm both Node Exporter targets are up; open the Grafana custom dashboard; inspect Prometheus rules; and verify a controlled firing/resolved Slack notification test.
+Verify Prometheus targets for Auth, Catalog and Order; confirm both Node Exporter targets are up; open the Grafana custom dashboard; inspect Prometheus rules; and verify a controlled firing/resolved Slack notification test. The recorded Slack test was synthetic and should be described that way.
 
-## 9. Pause after demo
+## 9. Pause workers after the demo
 
-To reduce worker compute costs, set the managed node group's minimum and desired capacity to zero:
+The live Terraform intent is currently two minimum and desired workers. If you need a durable cost pause after collecting the required evidence:
 
-```powershell
-aws eks update-nodegroup-config `
-  --cluster-name k8s-capstone-dev `
-  --nodegroup-name k8s-capstone-dev-workers `
-  --scaling-config minSize=0,desiredSize=0 `
-  --region ap-south-1
-```
+1. Back up the local ignored `terraform.tfvars` file outside the repository.
+2. Change `node_min_size` and `node_desired_size` to `0`, leaving `node_max_size = 3`.
+3. Run `terraform plan -out=/tmp/k8s-capstone-dev-pause.tfplan` and inspect it with `terraform show -no-color /tmp/k8s-capstone-dev-pause.tfplan`.
+4. Apply only the reviewed saved plan. The expected scope should be the node group's scaling configuration, not deletion of the cluster or persistent storage.
+5. Verify the managed node group update, Auto Scaling Group and EC2 instance lifecycle. Confirm workers are actually terminated before assuming EC2 compute/root-volume charges have stopped.
 
-Verify the update and ASG instance lifecycle before assuming compute charges have stopped. This does not remove EKS control-plane, ALB, EBS, public IPv4 or data-transfer charges. Preserve database volumes and Terraform remote state unless a reviewed backup-and-teardown plan explicitly says otherwise.
+To resume, restore `node_min_size = 2` and `node_desired_size = 2` in the same local file, review a fresh plan and apply the saved plan. Wait for worker Nodes to become `Ready`.
+
+Avoid changing only the AWS node group through the console/CLI unless you intentionally plan to reconcile the resulting drift. Scaling workers to zero does **not** remove EKS control-plane, ALB, public IPv4, persistent EBS, CloudWatch, ECR, data-transfer or other retained-resource charges. Preserve MySQL PVC data and Terraform remote state. Never run `terraform destroy` as a cost-pause shortcut.
