@@ -58,3 +58,13 @@ prometheus:
           resources:
             requests:
               storage: 3Gi
+
+# Add the EKS cluster label to kube-state-metrics scrape targets.
+kube-state-metrics:
+  prometheus:
+    monitor:
+      http:
+        relabelings:
+          - action: replace
+            targetLabel: cluster
+            replacement: k8s-capstone-dev
