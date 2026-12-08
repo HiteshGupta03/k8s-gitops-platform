@@ -115,6 +115,23 @@ Eleven ServiceMonitor resources were present.
 
 ServiceMonitor presence confirms Kubernetes discovery resources exist; Prometheus target health is validated separately.
 
+## Staging and production RBAC verification — 8 December 2026
+
+Both restricted IAM roles were successfully assumed using AWS STS.
+Their EKS access entries mapped the roles to the intended Kubernetes
+groups, and the namespace Roles and RoleBindings were present.
+
+| IAM role | Namespace | Allowed actions | Denied actions |
+|---|---|---|---|
+| `k8s-capstone-staging-developer` | `mbeautycakes-staging` | `get pods`, `list deployments`, `patch deployments`, `create jobs` | `delete deployments`, `get secrets` |
+| `k8s-capstone-production-readonly` | `mbeautycakes-production` | `get pods`, `list deployments` | `patch deployments`, `create jobs`, `delete pods`, `get secrets` |
+
+All 12 live `kubectl auth can-i` results matched the expected
+permissions: six allowed actions and six correctly denied actions.
+The checks used the restricted IAM role sessions and were performed
+against their respective namespaces. No Kubernetes resources were
+created, modified or deleted during this verification.
+
 ## Prometheus Targets and Alert Rules — 8 December 2026
 
 The Prometheus Targets UI showed these endpoints as UP:
@@ -159,13 +176,13 @@ The following screenshots preserve the live target-health view captured on 8 Dec
 
 ## GitHub Actions CI
 
-The GitHub Actions run for platform commit `85b0f01` completed successfully with all six jobs:
+The GitHub Actions run for platform commit `2013fa1` completed successfully with all six jobs:
 - Auth, Catalog and Order backend test jobs.
 - Frontend lint and build.
 - Helm lint and template validation.
 - Terraform format and validation.
 
-[View the successful workflow run](https://github.com/HiteshGupta03/k8s-gitops-platform/actions/runs/48105507692).
+[View the successful workflow run](https://github.com/HiteshGupta03/k8s-gitops-platform/actions/runs/48106843410).
 
 ## Recheck before a future demo
 

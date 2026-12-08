@@ -10,7 +10,7 @@ These results were observed during the project session. They are time-bound; rec
 - **Terraform code/state checks:** S3 backend initialization, remote state resource listing, `terraform fmt -check -recursive` and `terraform validate` succeeded. A refresh-only plan identified the node-group minimum-size drift; the reviewed normal plan proposed only the in-place minimum-size update.
 - **Ansible Node Exporter:** on 8 December, dynamic AWS EC2 inventory discovered both EKS workers; Ansible `--check` completed on both workers with `ok=9`, `changed=0`, `failed=0`, `skipped=4`. Normal execution completed with `ok=12`, `changed=0`, `failed=0`, `skipped=1` on each worker. The runtime metrics assertion confirmed Node Exporter is exposing system metrics.
 - **Ansible Git commits:** the Node Exporter check-mode fix was committed as `a111e40`; the subsequent scrape-job label alignment fix was committed and pushed as `dfd0cfa`. The local branch and `origin/main` were synchronized after push.
-- **Git repository baseline (8 December 2026):** latest public `main` commits are platform `85b0f01` (Prometheus target/rule evidence), GitOps Config `97d142d` (security/deployment README) and Ansible `4119870` (verified EKS Node Exporter README). All three repositories are synchronized with their latest documentation commits. Platform GitHub Actions run `48105507692` for commit `85b0f01` passed all six jobs.
+- **Recent CI baseline (8 December 2026):** platform commit `2013fa1` (Prometheus target screenshots) passed all six jobs in GitHub Actions run `48106843410`. GitOps Config commit `97d142d` records AppProject security/deployment status; Ansible commit `4119870` records verified EKS Node Exporter automation.
 - **GitOps:** on 8 December 2026, `kubectl get applications -n argocd` showed all 12 listed Applications (root plus 11 child Applications) Synced and Healthy. The monitoring Application used chart `94.4.0` and platform values revision `636953456813a0337887cd2c85cd569997f66071`. Child Application automated sync, `selfHeal: true` and `prune: false` settings were last individually verified on 7 December 2026; the root remains bootstrap-managed with `selfHeal: false`.
 - **Catalog HPA:** EKS HPA configuration and live CPU/memory metrics were verified. The recorded scale-up and scale-down load-test sequence is local Docker Desktop/KIND evidence, not an EKS load test.
 
@@ -48,6 +48,7 @@ These results were observed during the project session. They are time-bound; rec
 | Prometheus Targets — monitoring components | `prometheus-targets-monitoring-components-2026-12-08.webp` | Prometheus, Config Reloader and kube-state-metrics UP | EKS Prometheus Targets screenshot, 8 December 2026 |
 | Prometheus Targets — Order/Grafana | `prometheus-targets-order-grafana-2026-12-08.webp` | Order Service 1/1 and Grafana 1/1 UP | EKS Prometheus Targets screenshot, 8 December 2026 |
 | Final EKS health | `eks-live-verification-2026-12-08.md` | Argo CD, Nodes, Deployments, StatefulSets, Pods, HPA, Ingress and ServiceMonitors | Live command output observed on 8 December 2026; recheck before a future demo |
+| Staging/production RBAC | `eks-live-verification-2026-12-08.md` | Both IAM roles assumed; 12 namespace-scoped allow/deny checks matched expectations | Live EKS verification on 8 December 2026 |
 
 ## Known dashboard follow-up
 
@@ -60,7 +61,7 @@ The custom MBeautyCakes microservices health dashboard displayed its service and
 - [x] Argo CD Applications: all 12 Synced/Healthy, recorded in [eks-live-verification-2026-12-08.md](eks-live-verification-2026-12-08.md).
 - [x] Prometheus Targets UI verified: Node Exporter 2/2, Auth 1/1, Catalog 2/2, Order 1/1 and monitoring targets UP; results recorded in [EKS live verification](eks-live-verification-2026-12-08.md).
 - [x] Prometheus API confirmed both custom rule groups and all six alert rules loaded with `health=ok`; results recorded in [EKS live verification](eks-live-verification-2026-12-08.md).
-- [ ] Staging and production namespace RBAC evidence (`kubectl auth can-i` tests with assumed roles).
+- [x] Staging and production namespace RBAC verified using assumed IAM roles and 12 `kubectl auth can-i` allow/deny checks; results recorded in [EKS live verification](eks-live-verification-2026-12-08.md).
 - [x] GitHub commit history for Terraform, Helm overlays, GitOps and monitoring changes is recorded in the repository history and documentation; include Ansible commit `a111e40`.
 - [ ] If workers are later paused, capture the node-group desired capacity zero and verify EC2 instances actually terminate.
 - [ ] Capture AWS Cost Explorer actual charges separately from the estimated cost model.
@@ -72,7 +73,7 @@ The custom MBeautyCakes microservices health dashboard displayed its service and
 - [x] S3 remote state is accessible; Dev resource inventory was listed.
 - [x] Reviewed Terraform apply updated only the node-group minimum size; final plan reported no changes.
 - [x] S3 state bucket versioning and SSE-S3 AES256 encryption were verified on 8 December 2026.
-- [x] EKS access entries and IAM role trust principals were inspected.
+- [x] EKS access entries and IAM role trust principals were inspected; staging and production IAM roles were assumed successfully and namespace-scoped RBAC permissions were verified.
 
 ### Application and Helm
 - [x] Four application Helm charts passed lint and render validation.
