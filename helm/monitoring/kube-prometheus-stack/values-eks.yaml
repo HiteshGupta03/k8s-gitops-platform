@@ -23,6 +23,9 @@ grafana:
       label: grafana_dashboard
       labelValue: "1"
       searchNamespace: monitoring
+      multicluster:
+        global:
+          enabled: true
 
 # Node Exporter is managed by Ansible on EKS worker nodes.
 nodeExporter:
