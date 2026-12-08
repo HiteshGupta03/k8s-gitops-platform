@@ -2,7 +2,7 @@
 
 This guide documents the repeatable deployment path for the mBeautyCakes Kubernetes GitOps Platform.
 
-> **Runtime snapshot (8 December 2026):** Terraform successfully updated the EKS managed node group `k8s-capstone-dev-workers` to `minSize=2`, `desiredSize=2` and `maxSize=3`. The final Terraform plan returned **No changes**. Both Kubernetes worker Nodes were last confirmed `Ready` on 7 December 2026; recheck node readiness before a later demonstration. See [cost-estimate.md](cost-estimate.md) for the indicative Mumbai-region cost model. Do not run live deployment steps without reviewing the resulting AWS charges.
+> **Runtime snapshot (8 December 2026):** Terraform successfully updated the EKS managed node group `k8s-capstone-dev-workers` to `minSize=2`, `desiredSize=2` and `maxSize=3`. The final Terraform plan returned **No changes**. Both Kubernetes worker Nodes were confirmed `Ready` on 8 December 2026; recheck node readiness before a later demonstration. See [cost-estimate.md](cost-estimate.md) for the indicative Mumbai-region cost model. Do not run live deployment steps without reviewing the resulting AWS charges.
 
 ## 1. Prerequisites
 
@@ -88,6 +88,29 @@ kubectl --context capstone-eks get hpa -n mbeautycakes
 ```
 
 Verify Prometheus targets for Auth, Catalog and Order; confirm both Node Exporter targets are up; open the Grafana custom dashboard; inspect Prometheus rules; and verify a controlled firing/resolved Slack notification test. The recorded Slack test was synthetic and should be described that way.
+
+## Live EKS ingress and HPA verification
+
+The frontend hostname is `https://app.mbeautycakes.in`.
+
+Verify the live Ingress, HTTPS response and Catalog HPA:
+
+```powershell
+kubectl --context capstone-eks get ingress -n mbeautycakes -o wide
+curl.exe -I https://app.mbeautycakes.in/
+kubectl --context capstone-eks get hpa -n mbeautycakes -o wide
+kubectl --context capstone-eks describe hpa catalog-service -n mbeautycakes
+```
+
+On 8 December 2026, the HTTPS frontend root returned `200 OK`.
+The Catalog HPA showed two replicas, minimum two, maximum eight,
+CPU 12%/70% and memory 27%/80% at the observation time.
+These values change with workload and must be rechecked before
+a later demonstration.
+
+The EKS HPA metrics were verified live. The recorded load-driven
+scale-up and scale-down sequence is from local Kubernetes, not
+an EKS load test.
 
 ## 9. Pause workers after the demo
 

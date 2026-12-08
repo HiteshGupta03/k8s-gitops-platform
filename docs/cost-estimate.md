@@ -66,6 +66,21 @@ The paused scenario is not a zero-cost state. EKS control-plane, ALB, public IPv
 - Route 53, domain registrar, support plans, taxes, currency conversion, and any credits/discounts.
 - NAT Gateway charges are excluded because the documented dev design has no NAT Gateway. Recheck the live VPC if its networking changes.
 
+## Actual account-level Cost Explorer snapshot — 8 December 2026
+
+The following account-wide data was retrieved from AWS Cost Explorer using `UnblendedCost`, grouped by AWS service and record type. It includes all account services, not just resources belonging to this capstone.
+
+| Billing period | Usage charges before credits | Credits | Net account-level UnblendedCost | Estimate status |
+|---|---:|---:|---:|---|
+| 1–30 November 2026 | $3.6750645336 | -$3.6750645603 | -$0.0000000267 | Final (`Estimated=false`) |
+| 1–8 December 2026 | $22.1299505889 | -$22.1299506304 | -$0.0000000415 | Provisional (`Estimated=true`) |
+
+The December period uses an exclusive end date of 9 December 2026 and therefore represents month-to-date data through 8 December. Cost Explorer marked this period as estimated, so it can change as billing data is updated.
+
+The near-zero net values reflect account credits offsetting the recorded usage charges. They do **not** mean that the infrastructure had no economic cost, and the service totals cannot be attributed solely to this capstone because the query was account-wide. For December, the largest gross usage categories included EC2 Compute ($9.51895), Amazon EKS ($8.97680), Elastic Load Balancing ($1.96018), VPC ($1.29804) and EC2 Other ($0.37165).
+
+Keep the indicative **$262.71/month** running baseline above separate from these actual account-level billing records. The baseline is a model for the specified capstone configuration; the Cost Explorer snapshot is a credit-adjusted account-wide observation for a partial month and is not an apples-to-apples project-only monthly invoice.
+
 ## Pricing references
 
 Rates were checked for this estimate on 8 December 2026. Regional compute, ALB and gp3 figures below are indicative regional price-list lookups; verify the current quote in AWS Pricing Calculator before making a spend decision.

@@ -40,13 +40,28 @@ Each API owns its database. The Order Service obtains product information throug
 - Persistent block storage: EBS CSI driver with `gp3` StorageClass
 - Infrastructure definition: Terraform modules for IAM and EKS; S3 remote state with locking/versioning configured in the Terraform backend.
 
-The managed node group has deliberately been scaled to zero to reduce costs. The EKS control plane and retained resources may still be billable. The diagrams describe the deployed architecture, not currently running worker capacity.
+As verified on 8 December 2026, the EKS managed node group `k8s-capstone-dev-workers` was configured with `minSize=2`, `desiredSize=2` and `maxSize=3`, and both worker Nodes were `Ready`. The EKS control plane and retained resources may still incur AWS charges. Recheck live capacity before a later demonstration; the architecture diagram describes the intended deployed topology.
 
 ## Kubernetes and GitOps
 
 Each application has its own Helm chart. Argo CD Applications in the separate `k8s-gitops-config` repository point to the charts in `k8s-gitops-platform`. The `gitops-config` root Application manages the child Applications and AppProjects. Staging and production foundation Applications create dedicated namespaces and namespace-scoped RBAC.
 
 The Catalog Service HPA is configured for 2–8 replicas using CPU (70%) and memory (80%) utilization targets. Catalog Deployment replica drift is ignored by Argo CD so that the HPA controls the replica count.
+
+## Live EKS ingress and project security
+
+The public frontend is exposed through the AWS Load Balancer
+Controller-managed internet-facing ALB at
+[https://app.mbeautycakes.in](https://app.mbeautycakes.in).
+On 8 December 2026, HTTP-to-HTTPS redirection and an HTTPS
+`200 OK` frontend response were verified.
+
+Argo CD uses nine restricted AppProjects. The default project
+is limited to Application and AppProject objects in `argocd`.
+Development workloads, environment foundations, storage,
+monitoring and Grafana dashboards use their respective
+source/destination and resource allow-lists. The monitoring
+stack has narrowly scoped permissions for its chart resources.
 
 ## Observability
 

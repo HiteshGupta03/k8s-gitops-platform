@@ -92,8 +92,42 @@ When performing a future test, use a clearly synthetic instance label (for examp
 | Port-forward connection refused | Confirm the relevant pod/service is running, restart the port-forward in a separate terminal, and verify local port availability. |
 | kubectl TLS timeout through SSM | Check current SSM target, remote EKS DNS and port 443 from the target, then verify local forwarding and kubeconfig TLS server name. Do not disable TLS verification. |
 
+## Cluster compute overview dashboard
+
+The kube-prometheus-stack `Kubernetes / Compute Resources / Cluster`
+dashboard uses a `cluster` template variable. For this EKS environment,
+select `k8s-capstone-dev` in Grafana.
+
+The dashboard's CPU and Memory summary panels depend on the
+`cluster` label and the kube-prometheus recording rules.
+On 8 December 2026, both panels and the namespace-level CPU Usage
+graph displayed live data after enabling the global cluster selector
+in the EKS Grafana dashboard sidecar configuration.
+
+The cluster dropdown must be visible (`hide: 0`). If either summary
+panel shows No data, check the selected cluster, the
+`cluster:node_cpu:ratio_rate5m` recording rule,
+`:node_memory_MemAvailable_bytes:sum`, and the Node Exporter
+`node_memory_MemTotal_bytes` series.
+
+The saved evidence is
+`docs/evidence/grafana-cluster-compute-dashboard-2026-12-08.png`.
+The screenshot values are time-dependent, not fixed thresholds.
+
+### Prometheus verification snapshot — 8 December 2026
+
+- Node Exporter: both worker targets UP (`2/2`).
+- Kubelet scrape targets: all displayed targets UP.
+- kube-state-metrics: target UP (`1/1`).
+- `infrastructure-health`: three loaded rules.
+- `mbeautycakes-application-health`: three loaded rules.
+- CPU and Memory recording-rule queries returned values for
+  cluster `k8s-capstone-dev`.
+
+Use `/targets` and `/rules` to recheck current Prometheus state.
+
 ## Runtime and cost state
 
-The latest verified EKS state on 7 December 2026 was an ACTIVE managed node group with `minSize=0`, `desiredSize=2` and `maxSize=3`; both Kubernetes worker Nodes were `Ready`. The monitoring Argo CD Applications were verified Synced and Healthy. Before a demonstration, recheck worker capacity, monitoring pod readiness, Prometheus targets and Grafana dashboard data because runtime health can change.
+The EKS managed node group was verified ACTIVE on 8 December 2026 with `minSize=2`, `desiredSize=2` and `maxSize=3`; both Kubernetes worker Nodes were `Ready`. On the same date, all 12 listed ArgoCD Applications were Synced and Healthy, the monitoring pods were Running, and Grafana's cluster compute dashboard showed CPU and Memory data. Before a later demonstration, recheck worker capacity, monitoring pod readiness, Prometheus targets and Grafana dashboard data because runtime health can change.
 
 The EKS control plane and retained resources, including load balancers and EBS volumes, may still incur AWS charges. Review current usage and costs before scaling workers or changing retained resources.

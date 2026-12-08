@@ -24,7 +24,18 @@ Clarify that Staging and Production foundation Applications manage namespaces an
 
 "The monitoring stack uses Prometheus, Grafana, Alertmanager, kube-state-metrics and Node Exporter. ServiceMonitors scrape Auth, Catalog and Order. The custom dashboard shows service availability, request rate, error rate, p50/p95 latency, CPU, memory and restarts."
 
-Show `docs/evidence/grafana-microservices-health-dashboard.webp` and Prometheus targets. Previously observed target counts were Auth 1/1, Catalog 2/2, Order 1/1 and Node Exporter 2/2. If showing the separate cluster compute overview dashboard, note that its CPU Utilisation and Memory Utilisation summary tiles previously displayed No data until that issue is fixed.
+Show `docs/evidence/grafana-microservices-health-dashboard.webp` and Prometheus targets. Previously observed target counts were Auth 1/1, Catalog 2/2, Order 1/1 and Node Exporter 2/2. The separate cluster compute overview dashboard was reverified on 8 December 2026: select `k8s-capstone-dev` and show the populated CPU Utilisation and Memory Utilisation tiles plus the namespace-level CPU Usage graph. Metrics change over time, so use current values during the demonstration.
+
+### Live ingress and restricted GitOps projects
+
+Show the public URL `https://app.mbeautycakes.in` and explain
+that the internet-facing ALB redirects HTTP to HTTPS. The HTTPS
+frontend root returned `200 OK` during the 8 December 2026 check.
+
+In Argo CD, show the nine restricted AppProjects and the 12
+Applications reported Synced and Healthy. Explain that the
+default project is limited to managing Application and AppProject
+objects in the `argocd` namespace.
 
 ## 2:25–2:50 — Alerting
 
@@ -42,5 +53,5 @@ Show `docs/evidence/slack-alert-firing-resolved.webp`. Clarify that this was a s
 - [ ] Decide whether AWS runtime will remain live or be deliberately cost-paused; explain the actual state transparently.
 - [ ] Confirm no credentials, tokens or Slack webhook values are visible.
 - [ ] Open the architecture diagram, GitHub repositories, HPA evidence, Grafana evidence and Slack evidence before recording.
-- [ ] If the cluster compute overview dashboard is shown, fix and verify the two No data summary tiles first.
+- [ ] If the cluster compute overview dashboard is shown, select `k8s-capstone-dev` and recheck the CPU and Memory tiles and CPU Usage graph before recording. Add a fresh screenshot to the evidence directory.
 - **Deferred by user:** Recording and video-link publishing are intentionally out of scope until explicitly requested.
