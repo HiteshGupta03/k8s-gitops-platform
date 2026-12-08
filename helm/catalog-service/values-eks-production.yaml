@@ -1,0 +1,21 @@
+# Production configuration.
+# ECR repository follows the Terraform module naming convention.
+# Provision and promote the image before any production deployment.
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 8
+  targetCPUUtilizationPercentage: 70
+  targetMemoryUtilizationPercentage: 80
+
+image:
+  repository: 597692077614.dkr.ecr.ap-south-1.amazonaws.com/k8s-capstone-project-production-catalog-service
+  tag: "1.1.0"
+  pullPolicy: IfNotPresent
+
+mysql:
+  persistence:
+    storageClassName: gp3
+
+serviceMonitor:
+  enabled: true

@@ -1,0 +1,14 @@
+# Production configuration.
+# ECR repository follows the Terraform module naming convention.
+# Provision and promote the image before any production deployment.
+replicaCount: 2
+
+image:
+  repository: 597692077614.dkr.ecr.ap-south-1.amazonaws.com/k8s-capstone-project-production-frontend
+  tag: "1.0.3"
+  pullPolicy: IfNotPresent
+
+# Keep ingress disabled until production DNS, ACM certificate,
+# ALB subnet IDs and production ingress requirements are provisioned.
+ingress:
+  enabled: false
