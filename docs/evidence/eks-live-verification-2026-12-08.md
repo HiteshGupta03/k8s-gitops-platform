@@ -147,15 +147,25 @@ The Prometheus HTTP API `/api/v1/rules?type=alert` returned both custom groups w
 
 See [the monitoring runbook](../runbooks/monitoring-runbook.md) for target/rule queries and troubleshooting steps.
 
+### Prometheus Targets screenshots
+
+The following screenshots preserve the live target-health view captured on 8 December 2026.
+
+![Prometheus Node Exporter, Auth and Catalog targets](prometheus-targets-node-exporter-auth-catalog-2026-12-08.webp)
+
+![Prometheus monitoring component targets](prometheus-targets-monitoring-components-2026-12-08.webp)
+
+![Prometheus Order Service and Grafana targets](prometheus-targets-order-grafana-2026-12-08.webp)
+
 ## GitHub Actions CI
 
-The GitHub Actions run for platform commit `6edfb62` completed successfully:
+The GitHub Actions run for platform commit `85b0f01` completed successfully with all six jobs:
 - Auth, Catalog and Order backend test jobs.
 - Frontend lint and build.
 - Helm lint and template validation.
 - Terraform format and validation.
 
-[View the successful workflow run](https://github.com/HiteshGupta03/k8s-gitops-platform/actions/runs/48096952004).
+[View the successful workflow run](https://github.com/HiteshGupta03/k8s-gitops-platform/actions/runs/48105507692).
 
 ## Recheck before a future demo
 
