@@ -19,4 +19,7 @@ spec:
                 name: {{ required "ingress.service.name is required" .Values.ingress.service.name }}
                 port:
                   number: {{ .Values.ingress.service.port }}
+      {{ with .Values.ingress.host }}
+      host: {{ . | quote }}
+      {{ end }}
 {{- end }}

@@ -15,7 +15,8 @@ ingress:
   annotations:
     alb.ingress.kubernetes.io/healthcheck-path: "/"
     alb.ingress.kubernetes.io/healthcheck-protocol: "HTTP"
-    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80}]'
+    alb.ingress.kubernetes.io/listen-ports: '[{"HTTP":80},{"HTTPS":443}]'
+    alb.ingress.kubernetes.io/certificate-arn: "arn:aws:acm:ap-south-1:597692077614:certificate/10ee5b3b-b850-43ae-ac6d-bb45040674c7"
     alb.ingress.kubernetes.io/scheme: "internet-facing"
     alb.ingress.kubernetes.io/subnets: "subnet-0f3786fed396bb17d,subnet-0623cf56e9567f674"
     alb.ingress.kubernetes.io/success-codes: "200-399"
