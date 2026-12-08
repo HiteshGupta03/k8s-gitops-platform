@@ -1,0 +1,149 @@
+# Live EKS Verification — 8 December 2026
+
+This record captures the Kubernetes and public-ingress verification output supplied during the capstone review on 8 December 2026. Runtime values are time-dependent and should be rechecked before a later demonstration.
+
+## Argo CD Applications
+
+All 12 Applications returned `Synced` and `Healthy`:
+
+| Application | Sync | Health |
+|---|---|---|
+| auth-service | Synced | Healthy |
+| catalog-service | Synced | Healthy |
+| dev-foundation | Synced | Healthy |
+| frontend | Synced | Healthy |
+| gitops-config | Synced | Healthy |
+| grafana-dashboards | Synced | Healthy |
+| monitoring | Synced | Healthy |
+| monitoring-foundation | Synced | Healthy |
+| order-service | Synced | Healthy |
+| production-foundation | Synced | Healthy |
+| staging-foundation | Synced | Healthy |
+| storage-foundation | Synced | Healthy |
+
+## EKS worker nodes
+
+Both worker Nodes were `Ready`:
+
+| Node | Status | Kubernetes version |
+|---|---|---|
+| ip-10-0-15-79.ap-south-1.compute.internal | Ready | v1.37.1-eks-9adbfea |
+| ip-10-0-18-216.ap-south-1.compute.internal | Ready | v1.37.1-eks-9adbfea |
+
+The EKS managed node group `k8s-capstone-dev-workers` was separately verified `ACTIVE` with `minSize=2`, `desiredSize=2` and `maxSize=3`.
+
+## Application Deployments
+
+| Deployment | Ready | Up-to-date | Available |
+|---|---:|---:|---:|
+| auth-service | 1/1 | 1 | 1 |
+| catalog-service | 2/2 | 2 | 2 |
+| frontend | 1/1 | 1 | 1 |
+| order-service | 1/1 | 1 | 1 |
+
+All four application Deployments were fully available.
+
+## Database StatefulSets
+
+| StatefulSet | Ready |
+|---|---:|
+| auth-mysql | 1/1 |
+| catalog-mysql | 1/1 |
+| orders-mysql | 1/1 |
+
+All three database StatefulSets were ready.
+
+## Application Pods
+
+All eight application/database Pods returned `1/1 Running` and zero restarts:
+
+| Pod | Ready | Status | Restarts |
+|---|---:|---|---:|
+| auth-mysql-0 | 1/1 | Running | 0 |
+| auth-service-86648cfb57-fwkmm | 1/1 | Running | 0 |
+| catalog-mysql-0 | 1/1 | Running | 0 |
+| catalog-service-567c79df98-jjjw4 | 1/1 | Running | 0 |
+| catalog-service-567c79df98-wjklm | 1/1 | Running | 0 |
+| frontend-6c4886d678-589c9 | 1/1 | Running | 0 |
+| order-service-6f6cff9d7b-bph2d | 1/1 | Running | 0 |
+| orders-mysql-0 | 1/1 | Running | 0 |
+
+## Catalog HPA
+
+| Metric / setting | Value |
+|---|---:|
+| CPU current / target | 11% / 70% |
+| Memory current / target | 28% / 80% |
+| Minimum replicas | 2 |
+| Maximum replicas | 8 |
+| Current replicas | 2 |
+
+This confirms the EKS HPA and resource metrics were available at the observation time. The recorded load-driven scale-up/scale-down test remains Docker Desktop/KIND evidence; it was not performed on EKS.
+
+## Ingress and public HTTPS endpoint
+
+| Field | Verified value |
+|---|---|
+| Ingress | mbeautycakes-frontend |
+| Class | alb |
+| Host | app.mbeautycakes.in |
+| ALB address | k8s-mbeautyc-mbeautyc-ad2f2b1402-2036841530.ap-south-1.elb.amazonaws.com |
+| HTTPS URL | https://app.mbeautycakes.in/ |
+| HTTPS response | HTTP/1.1 200 OK |
+| Response server | nginx/1.31.10 |
+
+The HTTP endpoint redirects to HTTPS. The HTTPS root response served the Nginx frontend HTML.
+
+## ServiceMonitor resources
+
+Eleven ServiceMonitor resources were present.
+
+**Application namespace `mbeautycakes`:**
+- auth-service
+- catalog-service
+- order-service
+
+**Monitoring namespace `monitoring`:**
+- monitoring-grafana
+- monitoring-kube-prometheus-alertmanager
+- monitoring-kube-prometheus-apiserver
+- monitoring-kube-prometheus-coredns
+- monitoring-kube-prometheus-kubelet
+- monitoring-kube-prometheus-operator
+- monitoring-kube-prometheus-prometheus
+- monitoring-kube-state-metrics
+
+ServiceMonitor presence confirms Kubernetes discovery resources exist; Prometheus target health is validated separately.
+
+## Related Prometheus validation
+
+The separate Prometheus verification on 8 December 2026 recorded:
+- Node Exporter targets: 2/2 UP.
+- Kubelet scrape targets: UP.
+- kube-state-metrics: UP.
+- `infrastructure-health`: three loaded rules.
+- `mbeautycakes-application-health`: three loaded rules.
+
+See [the monitoring runbook](../runbooks/monitoring-runbook.md) for target/rule queries and troubleshooting steps.
+
+## GitHub Actions CI
+
+The GitHub Actions run for platform commit `6edfb62` completed successfully:
+- Auth, Catalog and Order backend test jobs.
+- Frontend lint and build.
+- Helm lint and template validation.
+- Terraform format and validation.
+
+[View the successful workflow run](https://github.com/HiteshGupta03/k8s-gitops-platform/actions/runs/48096952004).
+
+## Recheck before a future demo
+
+Runtime state and utilization can change. Before recording or presenting, recheck:
+- EKS node group status and Kubernetes Nodes.
+- Argo CD Application sync/health status.
+- Application and database Pods.
+- HPA metrics and replica count.
+- Ingress hostname and HTTPS response.
+- Prometheus Targets and Rules pages.
+
+This evidence records the state observed on 8 December 2026; it does not guarantee future availability.

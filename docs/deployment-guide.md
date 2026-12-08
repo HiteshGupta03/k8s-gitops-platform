@@ -6,7 +6,7 @@ This guide documents the repeatable deployment path for the mBeautyCakes Kuberne
 
 ## 1. Prerequisites
 
-- AWS CLI authenticated to account `597692077614`, region `ap-south-1`.
+- AWS CLI authenticated to your AWS account, with region `ap-south-1` configured.
 - Terraform version compatible with `infrastructure/terraform/versions.tf` and the repository lock file.
 - `kubectl`, Helm compatible with the charts, Git and Docker.
 - Access to all three GitHub repositories.

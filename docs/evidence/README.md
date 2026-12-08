@@ -10,7 +10,7 @@ These results were observed during the project session. They are time-bound; rec
 - **Terraform code/state checks:** S3 backend initialization, remote state resource listing, `terraform fmt -check -recursive` and `terraform validate` succeeded. A refresh-only plan identified the node-group minimum-size drift; the reviewed normal plan proposed only the in-place minimum-size update.
 - **Ansible Node Exporter:** on 8 December, dynamic AWS EC2 inventory discovered both EKS workers; Ansible `--check` completed on both workers with `ok=9`, `changed=0`, `failed=0`, `skipped=4`. Normal execution completed with `ok=12`, `changed=0`, `failed=0`, `skipped=1` on each worker. The runtime metrics assertion confirmed Node Exporter is exposing system metrics.
 - **Ansible Git commits:** the Node Exporter check-mode fix was committed as `a111e40`; the subsequent scrape-job label alignment fix was committed and pushed as `dfd0cfa`. The local branch and `origin/main` were synchronized after push.
-- **Git repository baseline (8 December 2026, before the current documentation edits):** all three local repositories were clean and synchronized with `origin/main` at that earlier checkpoint. The current documentation review has since modified seven files in `k8s-gitops-platform` and one file in `k8s-gitops-config`; `k8s-ansible-config` remains clean. These documentation changes are not committed yet. Latest relevant commits: platform `dede567` (Kubelet cAdvisor cluster label), GitOps Config `5d424fe` (Node Exporter ScrapeConfig job label), and Ansible `dfd0cfa` (Node Exporter scrape job label). The platform documentation refresh commit `6cc3824` is in the repository history.
+- **Git repository baseline (8 December 2026):** latest public `main` commits are platform `6edfb62` (documentation and Grafana evidence), GitOps Config `97d142d` (security/deployment README) and Ansible `4119870` (verified EKS Node Exporter README). All three documentation commits were pushed successfully. The latest platform GitHub Actions run for `6edfb62` passed all six jobs.
 - **GitOps:** on 8 December 2026, `kubectl get applications -n argocd` showed all 12 listed Applications (root plus 11 child Applications) Synced and Healthy. The monitoring Application used chart `94.4.0` and platform values revision `636953456813a0337887cd2c85cd569997f66071`. Child Application automated sync, `selfHeal: true` and `prune: false` settings were last individually verified on 7 December 2026; the root remains bootstrap-managed with `selfHeal: false`.
 - **Catalog HPA:** EKS HPA configuration and live CPU/memory metrics were verified. The recorded scale-up and scale-down load-test sequence is local Docker Desktop/KIND evidence, not an EKS load test.
 
@@ -44,6 +44,7 @@ These results were observed during the project session. They are time-bound; rec
 | Grafana dashboard | `grafana-microservices-health-dashboard.webp` | Eight custom microservices health panels | Capture was taken during EKS monitoring validation |
 | Cluster compute dashboard | `grafana-cluster-compute-dashboard-2026-12-08.png` | CPU and Memory utilisation tiles, namespace-level CPU Usage graph and CPU Quota table | Captured on 8 December 2026 from EKS cluster `k8s-capstone-dev`; values are time-dependent |
 | Slack alerts | `slack-alert-firing-resolved.webp` | Synthetic firing and resolved messages | Confirms Alertmanager-to-Slack path; not a real infrastructure incident |
+| Final EKS health | `eks-live-verification-2026-12-08.md` | Argo CD, Nodes, Deployments, StatefulSets, Pods, HPA, Ingress and ServiceMonitors | Live command output observed on 8 December 2026; recheck before a future demo |
 
 ## Known dashboard follow-up
 
@@ -52,12 +53,12 @@ The custom MBeautyCakes microservices health dashboard displayed its service and
 ## Recommended additional evidence
 
 - [ ] Capture the final Terraform apply summary and a final `terraform plan` showing **No changes**, without exposing secrets or unnecessary account-sensitive output.
-- [ ] Capture EKS worker Nodes `Ready` and node-group `ACTIVE` during final evidence collection.
-- [ ] Argo CD Applications: Synced/Healthy status.
+- [x] Capture EKS worker Nodes `Ready` and node-group `ACTIVE` in [eks-live-verification-2026-12-08.md](eks-live-verification-2026-12-08.md).
+- [x] Argo CD Applications: all 12 Synced/Healthy, recorded in [eks-live-verification-2026-12-08.md](eks-live-verification-2026-12-08.md).
 - [ ] Prometheus targets page showing application and Node Exporter targets UP.
 - [ ] Prometheus Rules page showing custom node/application rules loaded.
 - [ ] Staging and production namespace RBAC evidence (`kubectl auth can-i` tests with assumed roles).
-- [ ] GitHub commit history for Terraform, Helm overlays, GitOps and monitoring changes; include Ansible commit `a111e40`.
+- [x] GitHub commit history for Terraform, Helm overlays, GitOps and monitoring changes is recorded in the repository history and documentation; include Ansible commit `a111e40`.
 - [ ] If workers are later paused, capture the node-group desired capacity zero and verify EC2 instances actually terminate.
 - [ ] Capture AWS Cost Explorer actual charges separately from the estimated cost model.
 
