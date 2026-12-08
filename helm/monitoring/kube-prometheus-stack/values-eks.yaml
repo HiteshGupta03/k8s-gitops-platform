@@ -68,3 +68,15 @@ kube-state-metrics:
           - action: replace
             targetLabel: cluster
             replacement: k8s-capstone-dev
+
+# Add cluster label to Kubelet cAdvisor metrics.
+kubelet:
+  serviceMonitor:
+    cAdvisorRelabelings:
+      - action: replace
+        sourceLabels:
+          - __metrics_path__
+        targetLabel: metrics_path
+      - action: replace
+        targetLabel: cluster
+        replacement: k8s-capstone-dev
