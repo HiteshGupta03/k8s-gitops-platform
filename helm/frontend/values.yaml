@@ -32,3 +32,7 @@ probes:
     periodSeconds: 10
     successThreshold: 1
     timeoutSeconds: 1
+
+# Ingress is disabled by default; enabled in the EKS environment overlay.
+ingress:
+  enabled: false
