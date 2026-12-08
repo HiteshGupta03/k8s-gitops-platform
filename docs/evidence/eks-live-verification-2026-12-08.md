@@ -115,14 +115,35 @@ Eleven ServiceMonitor resources were present.
 
 ServiceMonitor presence confirms Kubernetes discovery resources exist; Prometheus target health is validated separately.
 
-## Related Prometheus validation
+## Prometheus Targets and Alert Rules — 8 December 2026
 
-The separate Prometheus verification on 8 December 2026 recorded:
-- Node Exporter targets: 2/2 UP.
-- Kubelet scrape targets: UP.
-- kube-state-metrics: UP.
-- `infrastructure-health`: three loaded rules.
-- `mbeautycakes-application-health`: three loaded rules.
+The Prometheus Targets UI showed these endpoints as UP:
+
+| Target | Healthy endpoints |
+|---|---:|
+| Node Exporter | 2/2 |
+| Auth Service | 1/1 |
+| Catalog Service | 2/2 |
+| Order Service | 1/1 |
+| Prometheus | 1/1 |
+| Prometheus Config Reloader | 1/1 |
+| kube-state-metrics | 1/1 |
+| Grafana | 1/1 |
+
+The separate Prometheus checks also confirmed Kubelet scrape targets UP.
+
+The Prometheus HTTP API `/api/v1/rules?type=alert` returned both custom groups with all six rules loaded and `health=ok`:
+
+| Rule group | Alert rule | Health | State |
+|---|---|---|---|
+| infrastructure-health | NodeHighCPUUsage | ok | inactive |
+| infrastructure-health | NodeHighMemoryUsage | ok | inactive |
+| infrastructure-health | PrometheusTargetDown | ok | inactive |
+| mbeautycakes-application-health | MBeautyCakesPodCrashLooping | ok | inactive |
+| mbeautycakes-application-health | MBeautyCakesContainerRestarting | ok | inactive |
+| mbeautycakes-application-health | MBeautyCakesDeploymentUnavailable | ok | inactive |
+
+`inactive` means the alert condition was not firing at the observation time; it is not a rule loading error.
 
 See [the monitoring runbook](../runbooks/monitoring-runbook.md) for target/rule queries and troubleshooting steps.
 

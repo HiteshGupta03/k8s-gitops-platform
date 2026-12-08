@@ -55,8 +55,8 @@ The custom MBeautyCakes microservices health dashboard displayed its service and
 - [ ] Capture the final Terraform apply summary and a final `terraform plan` showing **No changes**, without exposing secrets or unnecessary account-sensitive output.
 - [x] Capture EKS worker Nodes `Ready` and node-group `ACTIVE` in [eks-live-verification-2026-12-08.md](eks-live-verification-2026-12-08.md).
 - [x] Argo CD Applications: all 12 Synced/Healthy, recorded in [eks-live-verification-2026-12-08.md](eks-live-verification-2026-12-08.md).
-- [ ] Prometheus targets page showing application and Node Exporter targets UP.
-- [ ] Prometheus Rules page showing custom node/application rules loaded.
+- [x] Prometheus Targets UI verified: Node Exporter 2/2, Auth 1/1, Catalog 2/2, Order 1/1 and monitoring targets UP; results recorded in [EKS live verification](eks-live-verification-2026-12-08.md).
+- [x] Prometheus API confirmed both custom rule groups and all six alert rules loaded with `health=ok`; results recorded in [EKS live verification](eks-live-verification-2026-12-08.md).
 - [ ] Staging and production namespace RBAC evidence (`kubectl auth can-i` tests with assumed roles).
 - [x] GitHub commit history for Terraform, Helm overlays, GitOps and monitoring changes is recorded in the repository history and documentation; include Ansible commit `a111e40`.
 - [ ] If workers are later paused, capture the node-group desired capacity zero and verify EC2 instances actually terminate.
