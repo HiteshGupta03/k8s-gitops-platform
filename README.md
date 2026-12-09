@@ -163,4 +163,12 @@ The core EKS application, GitOps foundation and EKS monitoring path have been li
 
 The Ansible Node Exporter check-mode fix was committed as `a111e40`; the subsequent Node Exporter scrape-job label fix was committed and pushed as `dfd0cfa`. The corresponding GitOps ScrapeConfig fix is commit `5d424fe`. The platform Helm overlay fixes for Kube State Metrics and Kubelet cAdvisor cluster labels were committed as `3cd5843` and `dede567`. On 8 December 2026, all 12 listed ArgoCD Applications were Synced and Healthy. The Catalog HPA configuration and live EKS metrics have been verified, but the recorded scale-up/scale-down load test is local Docker Desktop evidence, not an EKS load test.
 
+## 🎥 Project Demonstration
+
+A complete walkthrough of the Kubernetes GitOps Platform,
+including AWS EKS, ArgoCD, monitoring, Ansible automation,
+and GitHub Actions CI.
+
+**Demo Video:** [Watch on YouTube](https://youtu.be/t5vZW-9c1oM)
+
 The cluster compute dashboard CPU and Memory tiles and CPU Usage graph were verified with live data on 8 December 2026. The account-level Cost Explorer snapshot and its credits are documented in [docs/cost-estimate.md](docs/cost-estimate.md); those amounts are not attributable solely to this capstone. Remaining work is the final evidence capture and requirements audit, including the documented production release-approval gap. Demo recording/link is intentionally deferred until explicitly requested. Use the [final submission checklist](docs/evidence/README.md) before calling the complete assignment finished.
